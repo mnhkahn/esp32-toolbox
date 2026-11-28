@@ -20,7 +20,3 @@ Mr-li 的窗帘引脚 GPIO21 和 GPIO47 同时也是小李屏幕的 RST 和 DC�
 ## 小王 Trae ESP32-C3
 
 小李的 C3 profile 使用 8 MB Flash，右侧从上到下为音量加 GPIO0、音量减 GPIO1、对话 GPIO2。Mr-li 提供独立的 C3 profile，可接入极米、窗帘和设备管理。 [小李 C3 板卡说明](https://github.com/mnhkahn/xiaoli/tree/de083dccbdd43ea94f62344495ee52fc51e2f38f/xiaozhi-esp32/main/boards/xiaoli-trae-c3)
-
-## 遥控小车
-
-小车使用自己的 S3 引脚分配。电机、OLED 和循迹模块接线见 [小车接线说明](../firmware/car/docs/WIRING.md)。

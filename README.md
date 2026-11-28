@@ -1,6 +1,6 @@
 # ESP32 Toolbox
 
-把小李、Mr-li 和遥控小车里的 ESP32 固件、板卡引脚、接线和诊断工具放在一个仓库。每套固件独立构建，共用的板级定义和协议代码放在 `components/`。
+把小李和 Mr-li 的 ESP32 固件、板卡引脚、接线和诊断工具放在一个仓库。每套固件独立构建，共用的板级定义和协议代码放在 `components/`。
 
 | 项目 | 芯片 | 已纳入的能力 |
 | --- | --- | --- |
@@ -8,11 +8,10 @@
 | [Mr-li 家居控制](firmware/mr-li/README.md) | C3、S3 | Wi-Fi 配网、USB 串口 JSON、LAN HTTP、极米 BLE 开机、433 MHz 窗帘、Home Assistant 和 MCP。S3 另有语音唤醒与 WS2812B 灯环、音乐律动 |
 | [摄像头诊断](firmware/arduino/xiaoli_camera_webserver/README.md) | S3 | Arduino 热点、MJPEG 预览、单帧拍照和画质调整 |
 | [I²S 扬声器诊断](firmware/arduino/xiaoli_i2s_speaker_test/README.md) | S3 | I²S 双声道测试音和引脚诊断 |
-| [遥控小车](firmware/car/README.md) | S3 | Wi-Fi 和 BLE 遥控、L298N、TCRT5000 循迹与诊断、路线记忆、OLED 和 I²C 扫描 |
 
 ## 共用模块
 
-- [板卡配置](components/board_profiles/src/)集中管理 GOOUUU S3-CAM 的摄像头、I²S 和 UART 引脚，也为小车固件和诊断程序提供统一的 OLED、电机和循迹接线。 [接线与引脚冲突](docs/boards.md)
+- [板卡配置](components/board_profiles/src/)集中管理 GOOUUU S3-CAM 的摄像头、I²S 和 UART 引脚。 [接线与引脚冲突](docs/boards.md)
 - [无线协议](components/rf_protocols/src/)包含 433 MHz 固定码脉宽校验和学习算法，以及极米 BLE 广播的编解码。组件可用普通 C++ 编译和测试。
 
 ## 从仓库根目录构建
@@ -41,4 +40,9 @@ PYTHON=.venv/bin/python scripts/check.sh
 
 - 小李固件通过 Git 子模块固定版本，其 Arduino 诊断程序摘自同一版本。 [xiaoli 的原始版本](https://github.com/mnhkahn/xiaoli/tree/de083dccbdd43ea94f62344495ee52fc51e2f38f)
 - Mr-li 硬件固件、接线、Home Assistant 包和工具摘自已提交的 `hardware/esp32`。 [mr-li 的原始版本](https://github.com/mnhkahn/mr-li/tree/8e51686552cc2699fa7837f0bdc98f9d6ac42c57/hardware/esp32)
-- 小车固件、控制器页面、接线和测试摘自 `car`。 [car 的原始版本](https://github.com/mnhkahn/car/tree/52552a6ec7b47788d4345d0f35a7315020e80681)
+
+## 许可证
+
+本仓库采用 [Apache License 2.0](LICENSE)。小李子模块及第三方内容遵循各自的许可证和署名。
+
+- I²S 扬声器诊断源自 [Arduino-ESP32 Simple_tone](https://github.com/espressif/arduino-esp32/blob/3.3.8/libraries/ESP_I2S/examples/Simple_tone/Simple_tone.ino)，沿用 [LGPL 2.1](licenses/Arduino-ESP32-LGPL-2.1.md)。

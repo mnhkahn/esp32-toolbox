@@ -159,7 +159,7 @@ HA 提供 `script.mr_li_xgimi_power_on`、名为“极米蓝牙开机”的按�
 
 极米学习和配网仍仅通过 USB。窗帘已增加认证 HTTP 学习、启用及升/降/停接口，
 见 [RF433.md](RF433.md)；实物接线见 [RF433_WIRING.md](RF433_WIRING.md)。mDNS 主机名由芯片 MAC
-后六位生成，形如 `mr-li-esp32-8ceff4.local`。macOS 上的 Home Assistant 如遇
+后六位生成，形如 `mr-li-esp32-a1b2c3.local`。macOS 上的 Home Assistant 如遇
 `.local` 解析不稳定，可使用仓库中的 `home-assistant/custom_components/mr_li_esp32_lan`。
 
 1. 将该目录复制到 HA 配置目录下的 `custom_components/`，并在

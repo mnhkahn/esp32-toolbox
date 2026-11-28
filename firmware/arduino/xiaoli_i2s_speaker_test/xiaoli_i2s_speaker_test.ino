@@ -1,6 +1,8 @@
 /*
-  Based on Arduino-ESP32 ESP_I2S/examples/Simple_tone.
-  Only the I2S pins are changed for the Xiaoli ESP32-S3 MAX98357A speaker.
+  Based on Arduino-ESP32 ESP_I2S/examples/Simple_tone by Sandeep Mistry,
+  with ESP extensions credited upstream to Tomas Pilny, Lucas Saavedra Vaz,
+  and anon. See licenses/Arduino-ESP32-LGPL-2.1.md.
+  Adapted for Xiaoli ESP32-S3 wiring and USB serial diagnostics.
 */
 
 #include <Arduino.h>

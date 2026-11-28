@@ -17,8 +17,3 @@ for test in firmware/mr-li/tests/*.cc; do
         "$test" -o "$test_build/test"
     "$test_build/test"
 done
-
-for test in firmware/car/tests/*.cpp; do
-    "$compiler" -std=c++17 -Wall -Wextra -Werror "$test" -o "$test_build/test"
-    "$test_build/test"
-done
