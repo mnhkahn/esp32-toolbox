@@ -1,0 +1,3 @@
+[submodule "xiaoli"]
+	path = firmware/xiaozhi/xiaoli
+	url = https://github.com/mnhkahn/xiaoli.git

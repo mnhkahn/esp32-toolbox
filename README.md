@@ -1,0 +1,43 @@
+# Cyeam ESP32
+
+把小李、Mr-li 和遥控小车里的 ESP32 固件、板卡引脚、接线和诊断工具放在一个仓库。每套固件独立构建，共用的板级定义和协议代码放在 `components/`。
+
+| 项目 | 芯片 | 已纳入的能力 |
+| --- | --- | --- |
+| [小李语音终端](firmware/xiaozhi/README.md) | C3、S3 | 小智固件、板卡配置、唤醒和语音对话、屏幕表情、S3 摄像头及本地诊断 |
+| [Mr-li 家居控制](firmware/mr-li/README.md) | C3、S3 | Wi-Fi 配网、USB 串口 JSON、LAN HTTP、极米 BLE 开机、433 MHz 窗帘、Home Assistant 和 MCP。S3 另有语音唤醒与 WS2812B 灯环、音乐律动 |
+| [摄像头诊断](firmware/arduino/xiaoli_camera_webserver/README.md) | S3 | Arduino 热点、MJPEG 预览、单帧拍照和画质调整 |
+| [I²S 扬声器诊断](firmware/arduino/xiaoli_i2s_speaker_test/README.md) | S3 | 左声道、右声道和双声道测试 |
+| [遥控小车](firmware/car/README.md) | S3 | Wi-Fi 和 BLE 遥控、L298N、TCRT5000 循迹与诊断、路线记忆、OLED 和 I²C 扫描 |
+
+## 共用模块
+
+- [板卡配置](components/board_profiles/src/cyeam_s3_cam.h)被 Mr-li 和两个 Arduino 诊断程序共用，集中管理 GOOUUU S3-CAM 的摄像头、I²S、板载 RGB 灯和 UART 引脚。 [接线与引脚冲突](docs/boards.md)
+- [无线协议](components/rf_protocols/src/)包含 433 MHz 固定码脉宽校验和学习算法，以及极米 BLE 广播的编解码。组件可用普通 C++ 编译和测试。
+
+## 从仓库根目录构建
+
+Mr-li 和小李语音终端使用 ESP-IDF 5.5.x。先执行 SDK 的 `export.sh`，再选择目标板。
+
+```sh
+firmware/mr-li/build.sh c3
+firmware/mr-li/build.sh s3
+
+git submodule update --init firmware/xiaozhi/xiaoli
+python firmware/xiaozhi/build.py c3
+python firmware/xiaozhi/build.py s3
+```
+
+Arduino 固件的 CLI 命令和依赖在上表各自的说明里。现有主机测试可从仓库根目录运行，无需接板。
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r firmware/mr-li/requirements.txt
+PYTHON=.venv/bin/python scripts/check.sh
+```
+
+## 来源
+
+- 小李固件通过 Git 子模块固定版本，其 Arduino 诊断程序摘自同一版本。 [xiaoli 的原始版本](https://github.com/mnhkahn/xiaoli/tree/de083dccbdd43ea94f62344495ee52fc51e2f38f)
+- Mr-li 硬件固件、接线、Home Assistant 包和工具摘自已提交的 `hardware/esp32`。 [mr-li 的原始版本](https://github.com/mnhkahn/mr-li/tree/8e51686552cc2699fa7837f0bdc98f9d6ac42c57/hardware/esp32)
+- 小车固件、控制器页面、接线和测试摘自 `car`。 [car 的原始版本](https://github.com/mnhkahn/car/tree/52552a6ec7b47788d4345d0f35a7315020e80681)
