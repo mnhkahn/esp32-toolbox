@@ -1,5 +1,6 @@
 #include "voice.h"
 
+#include "board_indicator.h"
 #include "light_ring.h"
 #include <cyeam_s3_cam.h>
 #include <algorithm>
@@ -22,7 +23,6 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <model_path.h>
-#include <led_strip.h>
 
 namespace {
 constexpr int kMicRate = 16000;
@@ -42,7 +42,6 @@ struct Recording {
 
 std::atomic<const char*> phase{"starting"};
 std::atomic<const char*> failure{""};
-std::atomic<const char*> indicator{"unavailable"};
 unsigned boot_id = 0;
 std::atomic<unsigned> wakes{0}, pending_wake{0}, mic_peak{0}, read_errors{0};
 std::atomic<unsigned> capture_finished{0};
@@ -60,37 +59,6 @@ std::shared_ptr<Recording> RecentRecording() {
 void Check(esp_err_t error, const char* operation) {
     if (error != ESP_OK) throw std::runtime_error(std::string(operation) + ": " + esp_err_to_name(error));
 }
-
-class WakeIndicator {
-public:
-    WakeIndicator() {
-        led_strip_config_t config = {};
-        config.strip_gpio_num = cyeam::s3_cam::kOnboardRgbLed;
-        config.max_leds = 1;
-        config.color_component_format = LED_STRIP_COLOR_COMPONENT_FMT_GRB;
-        config.led_model = LED_MODEL_WS2812;
-        led_strip_rmt_config_t rmt = {};
-        rmt.resolution_hz = 10'000'000;
-        if (led_strip_new_rmt_device(&config, &rmt, &strip_) == ESP_OK) Set("off", 0, 0);
-    }
-
-    ~WakeIndicator() {
-        if (!strip_) return;
-        led_strip_clear(strip_);
-        led_strip_del(strip_);
-        indicator = "unavailable";
-    }
-
-    void Set(const char* state, unsigned green, unsigned blue) {
-        if (!strip_) return;
-        if (led_strip_set_pixel(strip_, 0, 0, green, blue) == ESP_OK &&
-            led_strip_refresh(strip_) == ESP_OK) indicator = state;
-        else indicator = "unavailable";
-    }
-
-private:
-    led_strip_handle_t strip_ = nullptr;
-};
 
 struct AudioChannel {
     i2s_chan_handle_t handle = nullptr;
@@ -172,14 +140,14 @@ std::shared_ptr<Recording> Capture(AudioChannel& mic, vad_handle_t vad, unsigned
     return clip;
 }
 
-void Record(AudioChannel& mic, vad_handle_t vad, WakeIndicator& led, unsigned id) {
-    led.Set("green", 18, 0);
+void Record(AudioChannel& mic, vad_handle_t vad, unsigned id) {
+    BoardIndicator::SetVoice(BoardIndicator::Voice::Recording);
     auto clip = Capture(mic, vad, id);
     {
         std::lock_guard lock(recording_mutex);
         recording = std::move(clip);
     }
-    led.Set("off", 0, 0);
+    BoardIndicator::SetVoice(BoardIndicator::Voice::Idle);
 }
 
 void Listen() {
@@ -211,7 +179,6 @@ void Listen() {
     if (!vad) throw std::runtime_error("Create speech detector failed");
     std::vector<int32_t> raw(samples);
     std::vector<int16_t> pcm(samples);
-    WakeIndicator led;
     mic.Enable(true);
     for (;;) {
         unsigned capture;
@@ -223,7 +190,7 @@ void Listen() {
         RecentRecording(); // Drop expired utterances even if nobody connects.
         if (capture) {
             iface->clean(detector.get());
-            Record(mic, vad.get(), led, capture);
+            Record(mic, vad.get(), capture);
             capture_finished = capture;
             continue;
         }
@@ -247,7 +214,7 @@ void Listen() {
             std::lock_guard lock(recording_mutex);
             recording.reset();
         }
-        led.Set("blue", 0, 18);
+        BoardIndicator::SetVoice(BoardIndicator::Voice::AwaitingHost);
         const int64_t deadline = esp_timer_get_time() + 15'000'000;
         while (pending_wake.load() == wake && esp_timer_get_time() < deadline) {
             // Keep I2S clocks running so the mic does not have to settle again.
@@ -257,9 +224,9 @@ void Listen() {
         unsigned expected = wake;
         const bool accepted = !pending_wake.compare_exchange_strong(expected, 0);
         if (accepted) {
-            Record(mic, vad.get(), led, wake);
+            Record(mic, vad.get(), wake);
         } else {
-            led.Set("off", 0, 0);
+            BoardIndicator::SetVoice(BoardIndicator::Voice::Idle);
         }
     }
 }
@@ -274,6 +241,7 @@ void StartHardwareVoice() {
     if (xTaskCreatePinnedToCore([](void*) {
         try { Listen(); }
         catch (const std::exception& error) {
+            BoardIndicator::SetVoice(BoardIndicator::Voice::Idle);
             static char message[128];
             std::strncpy(message, error.what(), sizeof(message) - 1);
             failure = message;
@@ -315,7 +283,7 @@ cJSON* HandleVoiceCommand(const std::string& method, const cJSON* params, bool l
     cJSON_AddStringToObject(result, "state", phase.load());
     cJSON_AddStringToObject(result, "error", failure.load());
     cJSON_AddStringToObject(result, "wake_word", kWakeWord);
-    cJSON_AddStringToObject(result, "indicator", indicator.load());
+    cJSON_AddStringToObject(result, "indicator", BoardIndicator::ColorName());
     cJSON_AddNumberToObject(result, "wake_count", wakes.load());
     cJSON_AddNumberToObject(result, "boot_id", boot_id);
     cJSON_AddNumberToObject(result, "pending_wake", pending_wake.load());

@@ -2,6 +2,7 @@
 
 #include "curtain.h"
 #include "light_music.h"
+#include "light_scenes.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -27,7 +28,7 @@ constexpr float kMusicBrightness = 72.f / 255.f;
 constexpr unsigned kRmtDmaSymbols = 1792;
 static_assert(kRmtDmaSymbols / 2 >= kLedCount * 24 + 2);
 
-enum class Mode { Off, White, Warm, Rainbow, Flash, Music };
+using LightScenes::Mode;
 
 struct ColorOrder {
     const char* name;
@@ -74,15 +75,29 @@ std::optional<uint8_t> ParseColorOrder(const cJSON* params) {
     throw std::invalid_argument("color_order must be an RGB permutation");
 }
 
-bool Animated(Mode mode) {
-    return mode == Mode::Rainbow || mode == Mode::Flash || mode == Mode::Music;
+TickType_t FrameInterval(Mode mode) {
+    switch (mode) {
+        case Mode::Rainbow:
+        case Mode::Flash:
+        case Mode::Music:
+        case Mode::Breathe:
+            return pdMS_TO_TICKS(kFrameMs);
+        case Mode::Comet:
+            return pdMS_TO_TICKS(80);
+        case Mode::Sunrise:
+        case Mode::Sleep:
+        case Mode::Focus:
+            return pdMS_TO_TICKS(1000);
+        default:
+            return portMAX_DELAY;
+    }
 }
 
 Mode ParseMode(const cJSON* params) {
     const auto* value = cJSON_GetObjectItemCaseSensitive(params, "mode");
-    if (!cJSON_IsNumber(value) || !(value->valuedouble >= 0 && value->valuedouble <= static_cast<int>(Mode::Music)) ||
+    if (!cJSON_IsNumber(value) || !(value->valuedouble >= 0 && value->valuedouble <= static_cast<int>(Mode::Focus)) ||
         value->valuedouble != value->valueint) {
-        throw std::invalid_argument("mode must be an integer from 0 to 5");
+        throw std::invalid_argument("mode must be an integer from 0 to 11");
     }
     return static_cast<Mode>(value->valueint);
 }
@@ -212,7 +227,7 @@ private:
             esp_err_t result;
             if (mode == Mode::Music) {
                 result = SetMusicPixel(i);
-            } else if (Animated(mode)) {
+            } else if (mode == Mode::Rainbow || mode == Mode::Flash) {
                 // Three phase-shifted sine waves from ESP-IDF's CC0/Unlicense
                 // peripherals/rmt/led_strip_simple_encoder example.
                 const float angle = frame_angle + i * kFullTurn / kLedCount;
@@ -224,8 +239,10 @@ private:
                     channel(angle + 2 * color_offset)});
             } else if (mode == Mode::Warm) {
                 result = SetPixel(i, {30, 180 * 30 / 255, 50 * 30 / 255});
-            } else {
+            } else if (mode == Mode::White) {
                 result = SetPixel(i, {255, 255, 255});
+            } else {
+                result = SetPixel(i, LightScenes::ScenePixel(mode, elapsed_ms, i, kLedCount));
             }
             if (result != ESP_OK) return result;
         }
@@ -237,10 +254,13 @@ private:
         while (true) {
             const auto changed = ulTaskNotifyTake(pdTRUE, wait);
             std::lock_guard lock(mutex_);
-            if (!changed && Animated(mode_) && error_ == ESP_OK) {
-                error_ = Render(mode_, (esp_timer_get_time() - started_at_) / 1000);
+            if (!changed && error_ == ESP_OK) {
+                const auto elapsed = (esp_timer_get_time() - started_at_) / 1000;
+                const auto active = LightScenes::ActiveMode(mode_, elapsed);
+                error_ = Render(active, elapsed);
+                if (error_ == ESP_OK) mode_ = active;
             }
-            wait = Animated(mode_) && error_ == ESP_OK ? pdMS_TO_TICKS(kFrameMs) : portMAX_DELAY;
+            wait = error_ == ESP_OK ? FrameInterval(mode_) : portMAX_DELAY;
         }
     }
 

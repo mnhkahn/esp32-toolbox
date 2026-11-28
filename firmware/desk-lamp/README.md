@@ -1,6 +1,6 @@
 # ESP32 智能台灯
 
-ESP32-S3 通过 GPIO14 控制 WS2812B 灯环，支持白灯、夜灯、彩虹和音乐律动。
+ESP32-S3 通过 GPIO14 控制 WS2812B 灯环，支持阅读照明、氛围灯效、音乐律动和定时场景。
 可接 INMP441 麦克风做本地唤醒和录音，语音转写、智能体和声音播放由 Mr-li 主机负责。
 固件还支持极米 NEW Z6X 蓝牙开机、433 MHz 固定码窗帘，以及 Home Assistant 局域网 HTTP 和 USB MCP 接入。 [窗帘协议与接线](RF433.md)
 
@@ -35,11 +35,42 @@ ESP32-S3 通过 GPIO14 控制 WS2812B 灯环，支持白灯、夜灯、彩虹和
 
 ## 电路图
 
-![智能台灯 S3 麦克风和灯环电路图](diagrams/s3-mic-light-schematic.svg)
+![台灯总接线图，HW-131 给 ESP32 和发射板供电，USB 给灯环供电，黑线连接两路 GND](esp32-direct-breadboard.interactive.svg)
 
-![智能台灯 S3 433 MHz 收发电路图](diagrams/rf433-schematic.svg)
+**面包板共地接法**：断电后，用一根跳线把 HW-131 的输出 `GND` 接到灯环 USB 负极（本机的棕线）所在的负极轨。ESP32 的 `GND` 接 HW-131 的地，灯环的 `GND` 直接接灯环 USB 的负极。打开交互图，点任一 `GND` 端子可高亮整条地线。
 
-灯环和麦克风为 S3 的可选外设；极米唤醒使用板载 BLE。433 MHz 图是 S3 的额定 5 V 电平适配接法。C3 可以发射已准备好的兼容固定码，板上射频学习使用 S3 的 RMT DMA。 [RF433 接线和验证](RF433_WIRING.md)
+HW-131 的这一路输出设为 **5 V**，接 ESP32 的 `5V` 针和发射板 `VCC`。灯环 USB 的红线只接灯环 `5V`。两路正极使用各自独立的端子或电源轨。接电脑 USB 烧录前，先断电，拔开 HW-131 到 ESP32 的 `5V` 支线。
+
+USB 口朝下时，左排相邻三针从上到下为 G12（发射 DATA）、G13（接收 DATA）、G14（灯环 DIN）。接收板从 ESP32 的 3V3 取电。[收发接线和验证](RF433_WIRING.md)
+
+灯环和麦克风为 S3 的可选外设，极米唤醒使用板载 BLE。C3 可以发射已准备好的兼容固定码，板上射频学习使用 S3 的 RMT DMA。[麦克风与灯环电平适配图](diagrams/s3-mic-light-schematic.svg) · [备选：接收板按额定 5 V 供电的电平适配图](diagrams/rf433-schematic.svg)
+
+## ESP32-S3 启动诊断灯
+
+USB 口朝下，看两颗细长指示灯右边的**方形 RGB 灯**（GPIO48）。用面包板供电时也可以直接看灯。
+
+| 方灯颜色 | 当前状态 |
+| --- | --- |
+| 紫色 | 已进入台灯程序，正在初始化。每次启动都会显示；反复从黄色或青色回到紫色表示板子重新启动。 |
+| 黄色 | 正在启动网络或等待 Wi-Fi 分配 IP。运行中断线也会回到黄色。 |
+| 青色（蓝绿色） | Wi-Fi 已取得 IP，本机 HTTP 服务已启动。 |
+| 红色 | 缺少网络配置，或网络服务初始化失败。 |
+| 蓝色 / 绿色 | 已识别唤醒词、等待主机 / 正在录音。语音提示结束后恢复当前网络颜色。 |
+
+从断电重新上电开始观察。如果方灯一直不亮，仅凭灯无法区分程序尚未运行和 RGB 灯本身未点亮。
+
+### 供电排查实测
+
+前三组测试接了麦克风，最后一组也断开了麦克风。灯环和射频模块全程断开。每次切换都先断电，ESP32 每次只接一路电源。
+
+| 供电路径 | 方灯和联网结果 |
+| --- | --- |
+| 电脑 → 完整 USB 数据线 → 板上右侧 TTL 口 | 启动后方灯稳定青蓝，串口和 Wi-Fi 均能读到设备状态。 |
+| 小米充电器 → 同一根完整数据线 → TTL 口 | `./lightctl status` 通过 Wi-Fi 成功返回。 |
+| 小米充电器 → 拆线 USB → ESP32 的 `5V` 和 `GND` 针所在排 | 绕过纵向电源轨后仍见方灯绿紫交替，查询 Wi-Fi 状态无回应。 |
+| 同上，另断开麦克风全部连线 | 方灯仍然交替闪烁，`./lightctl status` 仍未收到回应。 |
+
+TTL 供电和拆线直供时，指针表在板上 `5V` 与 `GND` 两针之间均读到约 5 V。拆线直供、方灯交替闪烁时，板上 `3V3` 对 `GND` 读到约 3.3 V。早先换接点前曾读到约 2.4 V。这些稳态读数无法排除短时跌压，是否发生复位以及闪烁原因仍待确认。
 
 ## ESP32-S3 本地语音唤醒
 
@@ -53,7 +84,7 @@ S3-CAM 的 INMP441 麦克风沿用 GPIO1（WS）、GPIO2（SCK）、GPIO42（SD�
 等主机用坐姿播报的音色说“我在，请说”，再说指令。板上只在主机确认提示播放完毕后录这一轮，
 最多约 8 秒，停顿会提前结束，静音不会生成录音。主机在家中局域网凭现有设备令牌
 读取该段音频，本地 ASR 转成文本。录音约 30 秒过期，每轮都需要重新唤醒。
-板载灯蓝色表示已识别唤醒词、正在等主机提示，绿色表示正在录音，结束后熄灭。
+板载灯蓝色表示已识别唤醒词、正在等主机提示，绿色表示正在录音，结束后恢复网络状态色。
 
 主机轮询 `GET /api/voice/status` 取得 `boot_id` 和 `pending_wake`。提示音播完后，向
 `POST /api/voice/listen` 发送 `{"boot_id": 当前启动编号, "wake": pending_wake}`。
@@ -66,17 +97,18 @@ S3-CAM 的 INMP441 麦克风沿用 GPIO1（WS）、GPIO2（SCK）、GPIO42（SD�
 
 使用 35 颗 WS2812B，默认色序为 GRB。固件上电会发送熄灯帧，不控制供电继电器。
 实物灯珠数不同时，修改 `main/light_ring.cc` 中的 `kLedCount` 后重新构建。
-GOOUUU ESP32-S3-CAM V1.5 的 GPIO8 接摄像头 D2。改接 GPIO14 后可以保留摄像头排线。
+GOOUUU ESP32-S3-CAM V1.5 的 G12 和 G13 同时连到摄像头的数据和像素时钟。按总图接射频模块前，先断开 USB 和外接电源，再拔下摄像头排线。[板卡针脚图](https://github.com/profharris/GOOUUU_ESP32-S3-CAM)
 
-下图是 5 V 共地直连调试方案。一个 5 V / 3 A 电源给 ESP32、灯环和 FS1000A 并联供电，
-所有设备共地。GPIO14 直连灯环 `DIN`，GPIO21 直连发射板 `DATA`，`ANT` 接约 17.3 cm 导线。
+按上方总图接好公共地后，GPIO14 直连灯环 `DIN`，GPIO12 直连发射板 `DATA`，`ANT` 接约 17.3 cm 导线。
 麦克风从 ESP32 的 `3V3` 取电。
 
-如果沿用旧版的独立 USB 供电，先断电确认 ESP32 的 `GND` 和灯环的 `GND` 已接在一起，
-两路 `5V` 正极各接各自的电源。GPIO14 直连用于调试。灯环用 5 V 供电时，可在
-GPIO14 和 `DIN` 之间使用 74AHCT125 转换数据电平。 [独立供电接线参考](https://learn.adafruit.com/adafruit-neopixel-uberguide/basic-connections) · [WS2812B 数据手册](https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf)
+图中两条射频信号线都接到 ESP32 的 G14 所在排。发射方向为 `GPIO12 → FS1000A DATA`。
+接收板用于学习遥控码。
+接收板的 `DATA → GPIO13`、`VCC → ESP32 的 3V3`、`GND → 公共地`。两块射频板各接自己的天线。
+标称 5 V 的接收板在 3.3 V 下可能灵敏度不足或收不到信号。DATA 直连 GPIO13 时，接收板 VCC 不能改接 5 V。[接收板三线试接说明](RF433_WIRING.md)
 
-![5 V 共地直连调试图](esp32-direct-breadboard.interactive.svg)
+GPIO14 直连用于调试。灯环用 5 V 供电时，可在
+GPIO14 和 `DIN` 之间使用 74AHCT125 转换数据电平。 [独立供电接线参考](https://learn.adafruit.com/adafruit-neopixel-uberguide/basic-connections) · [WS2812B 数据手册](https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf)
 
 [下载交互 SVG](esp32-direct-breadboard.interactive.svg) · [下载 Fritzing 源文件](esp32-direct-breadboard.fzz) · [编辑和导出接线图](#编辑和导出接线图)
 
@@ -87,14 +119,41 @@ GPIO14 和 `DIN` 之间使用 74AHCT125 转换数据电平。 [独立供电接�
 音乐律动使用 [ESP-DSP FFT](https://components.espressif.com/components/espressif/esp-dsp/versions/1.7.0/examples/fft)
 把板上麦克风采到的声音映射为七个频段的彩色灯条。麦克风采样和语音唤醒共用，频谱计算在灯环任务执行。
 
-| 模式 | 效果 |
-|---|---|
-| `0` | 关闭，上电默认 |
-| `1` | 全亮白灯 |
-| `2` | 低亮度暖黄夜灯 |
-| `3` | 流动彩虹 |
-| `4` | 彩虹闪烁，每 250 ms 亮灭交替 |
-| `5` | 音乐律动，灯环随低频到高频的强度变化 |
+### 终端切换灯光模式
+
+从仓库根目录运行下面的命令，即可切换到暖黄夜灯。
+
+```sh
+./firmware/desk-lamp/lightctl 2
+```
+
+如果终端已在本 README 所在的 `firmware/desk-lamp/` 目录，可直接使用表中的命令。
+
+| 模式 | 效果 | 终端命令 |
+|---|---|---|
+| `0` | 整圈熄灯，上电默认 | `./lightctl 0` |
+| `1` | 满亮白光台灯 | `./lightctl 1` |
+| `2` | 35 颗灯珠低亮暖黄 | `./lightctl 2` |
+| `3` | 流动彩虹 | `./lightctl 3` |
+| `4` | 彩虹闪烁，每 250 ms 亮灭交替 | `./lightctl 4` |
+| `5` | 麦克风音乐律动，灯环随低频到高频的强度变化 | `./lightctl 5` |
+| `6` | 阅读灯，常亮的中等亮度暖白光 | `./lightctl 6` |
+| `7` | 暖色呼吸，每 6 秒由暗到亮再回落 | `./lightctl 7` |
+| `8` | 蓝色彗星绕环移动，带渐暗拖尾 | `./lightctl 8` |
+| `9` | 日出，10 分钟从暗红渐亮到阅读灯，然后保持阅读模式 | `./lightctl 9` |
+| `10` | 睡眠，柔和的琥珀光在 15 分钟内渐暗，然后关灯 | `./lightctl 10` |
+| `11` | 番茄钟，25 分钟专注用暖色倒计时，随后 5 分钟休息用绿色倒计时，每个阶段从满环逐颗熄灭，一轮结束关灯 | `./lightctl 11` |
+
+从本目录运行 `./lightctl focus` 开始一轮番茄钟，`./lightctl sleep` 开始睡眠渐暗，
+`./lightctl off` 立即关灯。也可以直接传模式编号。运行 `./lightctl --help` 查看全部名称。
+命令读取本目录的 `.local/connection.json`。计时从收到命令开始，在 ESP32 本地执行。
+切换模式会取消上一轮计时，重选同一模式会从头开始，断电重启后回到关灯。
+
+Home Assistant 可选安装 [灯环控制 package](home-assistant/mr_li_light.yaml)，在脚本“台灯切换模式”中按名称选择灯效，也可以在自动化中调用
+`script.mr_li_light_mode` 并传入模式编号（例如 `mode: "9"` 作为晨间日出）。
+将配网生成的 `mr_li_esp32_light_mode_url` 和已有授权项合入 HA secrets。
+已配网的设备可以直接在 secrets 中添加此 URL，沿用状态 URL 的主机和端口，路径改为 `/api/light/mode`。
+通过本项目的 MAC 地址转发组件连接时，同步更新该组件以启用灯环路径。
 
 通过板子的局域网 HTTP 接口查询 `GET /api/light/status`，或向 `POST /api/light/mode`
 发送 JSON，例如 `{"mode":2}`。两者沿用 `Authorization: Bearer <api_token>`。
@@ -109,6 +168,25 @@ GPIO14 和 `DIN` 之间使用 74AHCT125 转换数据电平。 [独立供电接�
 通过 `/api/status` 的 `light` 字段也可读取灯环状态。`frames_sent` 记录发帧次数，
 `color_order` 显示当前色序，`music_windows` 记录已经处理的音频窗口数。
 若已有窗帘配置占用 GPIO14，将窗帘改接其他引脚并重启后再用灯环。
+
+### 终端控制窗帘
+
+从仓库根目录查询窗帘控制器状态：
+
+```sh
+./firmware/desk-lamp/lightctl curtain status
+```
+
+在 `firmware/desk-lamp/` 目录下可使用以下命令。脚本沿用灯环的 `.local/connection.json`。
+
+| 操作 | 终端命令 |
+|---|---|
+| 查看控制器配置、最近动作和错误 | `./lightctl curtain status` |
+| 上升（遥控器上键） | `./lightctl curtain up` |
+| 下降（遥控器下键） | `./lightctl curtain down` |
+| 停止 | `./lightctl curtain stop` |
+
+升、降、停使用已保存的遥控码，首次使用前需配置并启用发射。动作请求返回 `accepted` 表示控制器已受理，实际位置需现场确认。[窗帘学习与启用说明](RF433.md)
 
 ### 编辑和导出接线图
 
@@ -326,7 +404,7 @@ HA package 已部署到 Mac mini，配置检查通过，极米投影面板已增
 按钮和控制器状态。HA 按钮调用已观察到 ESP32 蓝牙任务进入发送并完成；
 缺失/错误 Bearer token 返回 401。投影本轮保持开机，没有执行关机后再开机测试。
 
-接收学习固件提供 GPIO21 TX、GPIO47 RX 的当前 S3 接线配置，三次独立按键验证、
+接收学习固件支持将 S3 接线配置为 GPIO12 TX、GPIO13 RX，三次独立按键验证、
 超时退出和每键 NVS 保存。原始波形最多512个脉宽，未学齐/未显式启用时不发射。
 普通 SDK 日志关闭以免混入 USB JSON，保留 USB panic 诊断。HA 的“硬件控制 → 窗帘”
 页面提供三键学习、固定码启用开关和升降停；此处不包含电机位置反馈。

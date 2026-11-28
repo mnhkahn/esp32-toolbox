@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Switch the ESP32 lamp mode over Wi-Fi using the local connection file."""
+"""Control the ESP32 lamp and curtain over Wi-Fi using the local connection file."""
 
 import argparse
 import json
@@ -8,10 +8,23 @@ from urllib.parse import urlsplit
 from urllib.request import ProxyHandler, Request, build_opener
 
 
+MODES = ('off', 'white', 'warm', 'rainbow', 'flash', 'music',
+         'reading', 'breathe', 'comet', 'sunrise', 'sleep', 'focus')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['0', '1', '2', '3', '4', '5', 'status'])
-    command = parser.parse_args().command
+    parser.add_argument('command', choices=[*(str(i) for i in range(len(MODES))), *MODES, 'status', 'curtain'])
+    parser.add_argument('action', nargs='?', choices=['status', 'up', 'down', 'stop'],
+                        help='curtain action')
+    args = parser.parse_args()
+    command = args.command
+    if (command == 'curtain') != (args.action is not None):
+        parser.error('use curtain with one action: status, up, down or stop')
+    device_part = 'curtain' if command == 'curtain' else 'light'
+
+    if command in MODES:
+        command = str(MODES.index(command))
 
     try:
         config = json.loads(Path(__file__).resolve().with_name('.local').joinpath('connection.json').read_text())
@@ -38,15 +51,20 @@ def main():
             status = request(base, '/api/status')
         except (OSError, ValueError):
             continue
-        if (expected_device is None or status.get('device') == expected_device) and 'light' in status:
+        if (expected_device is None or status.get('device') == expected_device) and device_part in status:
             break
     else:
-        raise SystemExit('The ESP32 lamp is unavailable over Wi-Fi.')
+        raise SystemExit(f'The ESP32 {device_part} is unavailable over Wi-Fi.')
 
     try:
-        result = status['light'] if command == 'status' else request(base, '/api/light/mode', {'mode': int(command)})
+        if command == 'status' or args.action == 'status':
+            result = status[device_part]
+        elif command == 'curtain':
+            result = request(base, '/api/curtain/' + args.action, {})
+        else:
+            result = request(base, '/api/light/mode', {'mode': int(command)})
     except (OSError, ValueError) as error:
-        raise SystemExit(f'The lamp command was not confirmed: {error}') from None
+        raise SystemExit(f'The {device_part} command was not confirmed: {error}') from None
     print(json.dumps(result, ensure_ascii=False))
 
 

@@ -10,6 +10,7 @@
 #include <stdexcept>
 #include <driver/usb_serial_jtag.h>
 #if CONFIG_IDF_TARGET_ESP32S3
+#include "board_indicator.h"
 #include <driver/uart.h>
 #include <cyeam_s3_cam.h>
 #endif
@@ -87,6 +88,10 @@ private:
 }
 
 extern "C" void app_main() {
+#if CONFIG_IDF_TARGET_ESP32S3
+    BoardIndicator::Start();
+    auto boot_light_start = xTaskGetTickCount();
+#endif
     // Keep SDK logs from interleaving with USB JSON. Panic output still uses
     // the secondary USB console directly for diagnostics.
     esp_log_set_vprintf([](const char*, va_list) { return 0; });
@@ -113,6 +118,9 @@ extern "C" void app_main() {
     constexpr int kUsbReadMs = 20;
     StartHardwareVoice();
     StartLightRing();
+    // Make the boot color visible even on a warm reset.
+    xTaskDelayUntil(&boot_light_start, pdMS_TO_TICKS(700));
+    BoardIndicator::SetNetwork(BoardIndicator::Network::Connecting);
 #else
     constexpr int kUsbReadMs = 100;
 #endif

@@ -1,0 +1,44 @@
+# Optional package for the ESP32-S3 light ring.
+rest_command:
+  mr_li_light_mode:
+    url: !secret mr_li_esp32_light_mode_url
+    method: post
+    headers:
+      Authorization: !secret mr_li_esp32_authorization
+    content_type: application/json
+    payload: '{{ {"mode": mode | int} | to_json }}'
+    timeout: 5
+
+script:
+  mr_li_light_mode:
+    alias: "台灯切换模式"
+    icon: mdi:desk-lamp
+    mode: queued
+    fields:
+      mode:
+        name: 灯光模式
+        required: true
+        selector:
+          select:
+            options:
+              - {label: 关闭, value: "0"}
+              - {label: 白灯, value: "1"}
+              - {label: 夜灯, value: "2"}
+              - {label: 流动彩虹, value: "3"}
+              - {label: 彩虹闪烁, value: "4"}
+              - {label: 音乐律动, value: "5"}
+              - {label: 阅读, value: "6"}
+              - {label: 暖色呼吸, value: "7"}
+              - {label: 蓝色彗星, value: "8"}
+              - {label: 日出, value: "9"}
+              - {label: 睡眠渐暗, value: "10"}
+              - {label: 番茄钟, value: "11"}
+    sequence:
+      - action: rest_command.mr_li_light_mode
+        data:
+          mode: "{{ mode }}"
+        response_variable: lamp_response
+      - if: "{{ lamp_response.status != 200 }}"
+        then:
+          - stop: "ESP32 未接受灯环模式"
+            error: true

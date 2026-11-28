@@ -1,4 +1,7 @@
 #include "network.h"
+#if CONFIG_IDF_TARGET_ESP32S3
+#include "board_indicator.h"
+#endif
 #include "xgimi_wake.h"
 #include "curtain.h"
 #include "light_ring.h"
@@ -165,6 +168,14 @@ cJSON* Status() {
     cJSON_AddStringToObject(result, "error", startup_error.c_str());
     return result;
 }
+// Called with state_mutex held. Publish online only after HTTP startup and DHCP.
+void UpdateNetworkIndicatorLocked() {
+#if CONFIG_IDF_TARGET_ESP32S3
+    auto state = !running ? BoardIndicator::Network::Error :
+                 connected ? BoardIndicator::Network::Online : BoardIndicator::Network::Connecting;
+    BoardIndicator::SetNetwork(state);
+#endif
+}
 void Event(void*, esp_event_base_t base, int32_t id, void* data) {
     ++event_count;
     if (base == WIFI_EVENT) last_wifi_event = id;
@@ -174,6 +185,7 @@ void Event(void*, esp_event_base_t base, int32_t id, void* data) {
         connected = false;
         ip.clear();
         disconnect_reason = static_cast<wifi_event_sta_disconnected_t*>(data)->reason;
+        if (running) UpdateNetworkIndicatorLocked();
     }
     if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
         auto event = static_cast<ip_event_got_ip_t*>(data);
@@ -186,11 +198,13 @@ void Event(void*, esp_event_base_t base, int32_t id, void* data) {
         ip = address;
         disconnect_reason = 0;
         connected = true;
+        if (running) UpdateNetworkIndicatorLocked();
     }
     if (base == IP_EVENT && id == IP_EVENT_STA_LOST_IP) {
         std::lock_guard<std::mutex> lock(state_mutex);
         connected = false;
         ip.clear();
+        if (running) UpdateNetworkIndicatorLocked();
     }
 }
 
@@ -384,6 +398,8 @@ void StartHardwareNetwork() {
         std::lock_guard<std::mutex> lock(state_mutex);
         startup_error = e.what();
     }
+    std::lock_guard lock(state_mutex);
+    UpdateNetworkIndicatorLocked();
 }
 cJSON* HandleNetworkCommand(const std::string& method, const cJSON* params) {
     if (method == "network.status") return Status();

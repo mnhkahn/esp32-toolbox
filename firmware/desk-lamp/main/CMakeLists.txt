@@ -1,6 +1,6 @@
 set(s3_sources)
 if(IDF_TARGET STREQUAL "esp32s3")
-    list(APPEND s3_sources "voice.cc" "light_ring.cc" "light_music.cc")
+    list(APPEND s3_sources "board_indicator.cc" "voice.cc" "light_ring.cc" "light_music.cc")
 endif()
 idf_component_register(SRCS "main.cc" "xgimi_wake.cc" "curtain.cc" "network.cc" "rf_capture.cc" ${s3_sources}
     INCLUDE_DIRS "."

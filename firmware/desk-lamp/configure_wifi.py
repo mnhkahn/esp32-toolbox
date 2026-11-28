@@ -78,6 +78,7 @@ def main():
         with os.fdopen(fd, 'w') as output:
             for key, value in {
                 'mr_li_esp32_status_url': base + '/api/status',
+                'mr_li_esp32_light_mode_url': base + '/api/light/mode',
                 'mr_li_esp32_wake_url': base + '/api/xgimi/power_on',
                 'mr_li_esp32_authorization': 'Bearer ' + token,
             }.items():

@@ -19,6 +19,7 @@ PORT = 18320
 STATUS = "/api/status"
 POST_PATHS = {
     "/api/xgimi/power_on",
+    "/api/light/mode",
     "/api/curtain/enable",
     *(f"/api/curtain/{action}" for action in ("up", "down", "stop")),
     *(f"/api/curtain/learn/{action}" for action in ("up", "down", "stop")),

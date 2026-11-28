@@ -42,7 +42,7 @@ void Pin(int pin, bool rx = false) {
     bool allowed = false;
 #endif
     if (!allowed || !GPIO_IS_VALID_GPIO(pin) || (!rx && !GPIO_IS_VALID_OUTPUT_GPIO(pin)))
-        throw std::runtime_error("Unsupported RF GPIO; S3 wiring uses TX21/RX47; verify board pin use");
+        throw std::runtime_error("Unsupported RF GPIO for this target or direction");
 }
 void CheckNewRfPin([[maybe_unused]] int pin) {
 #if CONFIG_IDF_TARGET_ESP32S3
@@ -457,7 +457,7 @@ public:
         { std::lock_guard<std::mutex> lock(mutex_);
           if (busy_) throw std::runtime_error("RF busy; finish current operation first");
           auto config = Load();
-          if (config.pin < 0 || config.rx < 0) throw std::runtime_error("Configure TX21/RX47 via curtain.setup first");
+          if (config.pin < 0 || config.rx < 0) throw std::runtime_error("Configure tx_gpio and rx_gpio via curtain.setup first");
           config.enabled = false; Save(config);
           action_ = action; learn_seconds_ = seconds; learn_gap_ = gap;
           busy_ = true; learning_ = true; progress_ = {}; state_ = "starting_learning"; error_.clear();
