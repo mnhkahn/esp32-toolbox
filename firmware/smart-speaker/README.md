@@ -1,6 +1,6 @@
-# ESP32 硬件控制
+# ESP32 智能音箱
 
-独立的 ESP-IDF 固件，用于让 Mac mini 通过 ESP32 控制附近硬件。目前提供
+ESP-IDF 固件，S3 可搭配麦克风和 Mr-li 主机提供语音交互，也支持通过 ESP32 控制附近硬件。目前提供
 极米 NEW Z6X 蓝牙开机、外接模块的 433 MHz 固定码窗帘控制，以及 S3 的 GPIO14 灯环控制。
 窗帘的接线、LONGSAM 兼容性边界和升/降/停工具见 [RF433.md](RF433.md)。
 硬件固件提供本地唤醒和设备控制，语音转写与智能体运行在 Mr-li 主机。
@@ -14,9 +14,9 @@
 
 - **Mr-li 语音**继续将主机项目 `.env` 的 `MR_LI_VOICE_ESP32_CONFIG` 指向现有的 `connection.json`。原来的 `hardware/esp32/.local/connection.json` 可以留在原位。新配置可保存在 Mr-li 主机的 `.data/esp32/connection.json`。在 Mr-li 根目录运行 `scripts/run.sh voice-check` 预检。
 - **Home Assistant**沿用已安装的 package 和 `secrets.yaml`。设备地址变更时更新所用 URL。 [HTTP 与 Home Assistant 配置](#wi-fi-与-home-assistant-接入)
-- **USB MCP**从 Toolbox 的 `firmware/mr-li` 安装 Python 依赖，把客户端配置指向这里的 `mcp_bridge.py`，并继续使用设备的串口。切换前退出持有串口的进程。 [MCP 配置](#mcp-接入)
+- **USB MCP**从 Toolbox 的 `firmware/smart-speaker` 安装 Python 依赖，把客户端配置指向这里的 `mcp_bridge.py`，并继续使用设备的串口。切换前退出持有串口的进程。 [MCP 配置](#mcp-接入)
 
-如需重新配网，从 Toolbox 的 `firmware/mr-li` 目录运行下例。把 `--connection-file` 指向现有连接文件，脚本会沿用已有 token 并更新设备地址。
+如需重新配网，从 Toolbox 的 `firmware/smart-speaker` 目录运行下例。把 `--connection-file` 指向现有连接文件，脚本会沿用已有 token 并更新设备地址。
 
 ```sh
 .venv/bin/python configure_wifi.py \
@@ -37,9 +37,9 @@
 
 ## 电路图
 
-![Mr-li S3 麦克风和灯环电路图](diagrams/s3-mic-light-schematic.svg)
+![智能音箱 S3 麦克风和灯环电路图](diagrams/s3-mic-light-schematic.svg)
 
-![Mr-li S3 433 MHz 收发电路图](diagrams/rf433-schematic.svg)
+![智能音箱 S3 433 MHz 收发电路图](diagrams/rf433-schematic.svg)
 
 灯环和麦克风为 S3 的可选外设；极米唤醒使用板载 BLE。433 MHz 图是 S3 的额定 5 V 电平适配接法。C3 可以发射已准备好的兼容固定码，板上射频学习使用 S3 的 RMT DMA。 [RF433 接线和验证](RF433_WIRING.md)
 
@@ -252,8 +252,8 @@ python3 -m venv .venv
     "esp32_hardware": {
       "type": "local",
       "command": [
-        "/绝对路径/esp32-toolbox/firmware/mr-li/.venv/bin/python",
-        "/绝对路径/esp32-toolbox/firmware/mr-li/mcp_bridge.py",
+        "/绝对路径/esp32-toolbox/firmware/smart-speaker/.venv/bin/python",
+        "/绝对路径/esp32-toolbox/firmware/smart-speaker/mcp_bridge.py",
         "--port", "/dev/cu.usbmodem实际编号"
       ],
       "disabled": false
