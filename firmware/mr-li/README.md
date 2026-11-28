@@ -8,15 +8,15 @@
 
 ## 从原 Mr-li 接入
 
-原 [Mr-li 项目](https://github.com/mnhkahn/mr-li) 运行主机服务和智能体。它通过局域网 HTTP 调用 ESP32，USB MCP 客户端通过串口调用。Toolbox 可以单独负责构建和烧录固件，主机运行时直接连接板子，安装主机服务时可以只部署 Mr-li。
+本目录集中维护 ESP32 固件、烧录和配网脚本、接线图及 Home Assistant 包。[Mr-li 主机项目](https://github.com/mnhkahn/mr-li) 继续通过局域网 HTTP 调用已烧录的板子。Toolbox 安装在需要构建、配网或使用 USB MCP 的机器上即可。
 
-**已有设备可以沿用原配置。** 同一块板沿用原网络地址和 token 时，Mr-li 和 Home Assistant 继续使用原来的 HTTP 配置。USB MCP 继续连接原来的串口。更新固件时选择原来的 C3/S3 profile，保留 NVS；这一区域保存 Wi-Fi、HTTP token 和遥控学习数据。
+**已有设备沿用原配置。** 同一块板保留原网络地址和 token 时，Mr-li 和 Home Assistant 继续使用原来的 HTTP 配置。更新固件时选择原来的 C3/S3 profile，保留 NVS；这一区域保存 Wi-Fi、HTTP token 和遥控学习数据。
 
-- **Mr-li 语音**在原项目的 `.env` 里设置 `MR_LI_VOICE_ESP32_CONFIG`，让它指向**现有**的 `connection.json`。例如原来生成在 `/path/to/mr-li/hardware/esp32/.local/connection.json`，升级固件后仍可引用这份文件。设备地址变更时核对文件内的 `base_url`。在原项目运行 `scripts/run.sh voice-check` 预检语音链路。如果之后要移走旧固件目录，先把这份文件移到长期保留的本机目录，再更新 `.env` 路径。
-- **Home Assistant**沿用已有 package 和 `secrets.yaml`。如果设备地址改变，更新所用 URL；Bearer token 沿用旧值。设备状态可用 [HTTP 接入步骤](#wi-fi-与-home-assistant-接入) 核对。
-- **USB MCP**可以继续使用原适配器。如果切换到 Toolbox 的适配器，在客户端配置里更新 Python 和 `mcp_bridge.py` 路径，串口参数还是该设备端口。切换前先退出持有该串口的旧进程。 [MCP 配置](#mcp-接入)
+- **Mr-li 语音**继续将主机项目 `.env` 的 `MR_LI_VOICE_ESP32_CONFIG` 指向现有的 `connection.json`。原来的 `hardware/esp32/.local/connection.json` 可以留在原位。新配置可保存在 Mr-li 主机的 `.data/esp32/connection.json`。在 Mr-li 根目录运行 `scripts/run.sh voice-check` 预检。
+- **Home Assistant**沿用已安装的 package 和 `secrets.yaml`。设备地址变更时更新所用 URL。 [HTTP 与 Home Assistant 配置](#wi-fi-与-home-assistant-接入)
+- **USB MCP**从 Toolbox 的 `firmware/mr-li` 安装 Python 依赖，把客户端配置指向这里的 `mcp_bridge.py`，并继续使用设备的串口。切换前退出持有串口的进程。 [MCP 配置](#mcp-接入)
 
-如果确实要重新配网，从 Toolbox 的 `firmware/mr-li` 目录运行下例。指定原来已有的连接文件，脚本会读取并沿用其中的 token，同时更新设备地址。
+如需重新配网，从 Toolbox 的 `firmware/mr-li` 目录运行下例。把 `--connection-file` 指向现有连接文件，脚本会沿用已有 token 并更新设备地址。
 
 ```sh
 .venv/bin/python configure_wifi.py \
@@ -73,6 +73,10 @@ GOOUUU ESP32-S3-CAM V1.5 的 GPIO8 接摄像头 D2。改接 GPIO14 后可以保�
 下图是 5 V 共地直连调试方案。一个 5 V / 3 A 电源给 ESP32、灯环和 FS1000A 并联供电，
 所有设备共地。GPIO14 直连灯环 `DIN`，GPIO21 直连发射板 `DATA`，`ANT` 接约 17.3 cm 导线。
 麦克风从 ESP32 的 `3V3` 取电。
+
+如果沿用旧版的独立 USB 供电，先断电确认 ESP32 的 `GND` 和灯环的 `GND` 已接在一起，
+两路 `5V` 正极各接各自的电源。GPIO14 直连用于调试。灯环用 5 V 供电时，可在
+GPIO14 和 `DIN` 之间使用 74AHCT125 转换数据电平。 [独立供电接线参考](https://learn.adafruit.com/adafruit-neopixel-uberguide/basic-connections) · [WS2812B 数据手册](https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf)
 
 ![5 V 共地直连调试图](esp32-direct-breadboard.interactive.svg)
 
