@@ -7,7 +7,7 @@
 | 项目和操作步骤 | 对接对象 | 电路图 |
 | --- | --- | --- |
 | [小李语音终端](firmware/xiaozhi/README.md) | C3/S3 连接小李 Go 服务端。OTA 接口给出 WebSocket 配置，语音对话由服务端接 ASR、LLM 和 TTS。 | [Trae C3](firmware/xiaozhi/diagrams/trae-c3-schematic.svg) · [S3-CAM](firmware/xiaozhi/diagrams/s3-cam-schematic.svg) |
-| [Mr-li 家居控制](firmware/mr-li/README.md) | Home Assistant 走局域网 HTTP，MCP 客户端可走 USB 适配器。S3 语音由 Mr-li 主机接收录音并运行 ASR 和智能体。 | [麦克风与灯环](firmware/mr-li/diagrams/s3-mic-light-schematic.svg) · [433 MHz 收发](firmware/mr-li/diagrams/rf433-schematic.svg) |
+| [Mr-li 家居控制](firmware/mr-li/README.md#从原-mr-li-接入) | Home Assistant 走局域网 HTTP，MCP 客户端可走 USB 适配器。S3 语音由 Mr-li 主机接收录音并运行 ASR 和智能体。 | [麦克风与灯环](firmware/mr-li/diagrams/s3-mic-light-schematic.svg) · [433 MHz 收发](firmware/mr-li/diagrams/rf433-schematic.svg) |
 | [摄像头诊断](firmware/arduino/xiaoli_camera_webserver/README.md) | 手机或电脑通过 Wi-Fi 直连板上的 HTTP/MJPEG 服务。 | [OV2640](firmware/arduino/xiaoli_camera_webserver/diagrams/ov2640-schematic.svg) |
 | [I²S 扬声器诊断](firmware/arduino/xiaoli_i2s_speaker_test/README.md) | GPIO 接 I²S 功放和扬声器，电脑通过 USB 查看启动日志。 | [MAX98357A](firmware/arduino/xiaoli_i2s_speaker_test/diagrams/max98357a-schematic.svg) |
 

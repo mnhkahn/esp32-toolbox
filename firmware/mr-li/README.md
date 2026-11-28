@@ -6,6 +6,25 @@
 硬件固件提供本地唤醒和设备控制，语音转写与智能体运行在 Mr-li 主机。
 设备支持 Wi-Fi 本地 HTTP 接入 Home Assistant，也保留 USB MCP 适配器。
 
+## 从原 Mr-li 接入
+
+原 [Mr-li 项目](https://github.com/mnhkahn/mr-li) 运行主机服务和智能体。它通过局域网 HTTP 调用 ESP32，USB MCP 客户端通过串口调用。Toolbox 可以单独负责构建和烧录固件，主机运行时直接连接板子，安装主机服务时可以只部署 Mr-li。
+
+**已有设备可以沿用原配置。** 同一块板沿用原网络地址和 token 时，Mr-li 和 Home Assistant 继续使用原来的 HTTP 配置。USB MCP 继续连接原来的串口。更新固件时选择原来的 C3/S3 profile，保留 NVS；这一区域保存 Wi-Fi、HTTP token 和遥控学习数据。
+
+- **Mr-li 语音**在原项目的 `.env` 里设置 `MR_LI_VOICE_ESP32_CONFIG`，让它指向**现有**的 `connection.json`。例如原来生成在 `/path/to/mr-li/hardware/esp32/.local/connection.json`，升级固件后仍可引用这份文件。设备地址变更时核对文件内的 `base_url`。在原项目运行 `scripts/run.sh voice-check` 预检语音链路。如果之后要移走旧固件目录，先把这份文件移到长期保留的本机目录，再更新 `.env` 路径。
+- **Home Assistant**沿用已有 package 和 `secrets.yaml`。如果设备地址改变，更新所用 URL；Bearer token 沿用旧值。设备状态可用 [HTTP 接入步骤](#wi-fi-与-home-assistant-接入) 核对。
+- **USB MCP**可以继续使用原适配器。如果切换到 Toolbox 的适配器，在客户端配置里更新 Python 和 `mcp_bridge.py` 路径，串口参数还是该设备端口。切换前先退出持有该串口的旧进程。 [MCP 配置](#mcp-接入)
+
+如果确实要重新配网，从 Toolbox 的 `firmware/mr-li` 目录运行下例。指定原来已有的连接文件，脚本会读取并沿用其中的 token，同时更新设备地址。
+
+```sh
+.venv/bin/python configure_wifi.py \
+  --port /dev/cu.usbmodem实际编号 \
+  --ssid '你的 2.4 GHz Wi-Fi' \
+  --connection-file /path/to/mr-li/hardware/esp32/.local/connection.json
+```
+
 ## 对接对象与验收
 
 | 用途 | 对端和协议 | 接好后检查 |
@@ -31,7 +50,7 @@ S3-CAM 的 INMP441 麦克风沿用 GPIO1（WS）、GPIO2（SCK）、GPIO42（SD�
 应用、分区表和模型。旧 S3 构建目录里的生成配置应移走后重新构建，以载入新的分区和 PSRAM 默认值。
 已保存的 Wi-Fi 和设备配对仍使用同一 NVS 分区。
 
-在 Mr-li 主机将 `MR_LI_VOICE_ESP32_CONFIG` 设为本固件目录下 `.local/connection.json` 的绝对路径。
+在 Mr-li 主机将 `MR_LI_VOICE_ESP32_CONFIG` 设为该设备现有 `connection.json` 的绝对路径。新配网默认生成在本固件目录的 `.local/` 下。
 在 Mr-li 主机项目运行 `scripts/run.sh voice-check`，然后重启已有的 Mr-li bridge。说“你好，小李”或“小李”，
 等主机用坐姿播报的音色说“我在，请说”，再说指令。板上只在主机确认提示播放完毕后录这一轮，
 最多约 8 秒，停顿会提前结束，静音不会生成录音。主机在家中局域网凭现有设备令牌
