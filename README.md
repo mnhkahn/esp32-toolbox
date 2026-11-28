@@ -7,12 +7,12 @@
 | [小李语音终端](firmware/xiaozhi/README.md) | C3、S3 | 小智固件、板卡配置、唤醒和语音对话、屏幕表情、S3 摄像头及本地诊断 |
 | [Mr-li 家居控制](firmware/mr-li/README.md) | C3、S3 | Wi-Fi 配网、USB 串口 JSON、LAN HTTP、极米 BLE 开机、433 MHz 窗帘、Home Assistant 和 MCP。S3 另有语音唤醒与 WS2812B 灯环、音乐律动 |
 | [摄像头诊断](firmware/arduino/xiaoli_camera_webserver/README.md) | S3 | Arduino 热点、MJPEG 预览、单帧拍照和画质调整 |
-| [I²S 扬声器诊断](firmware/arduino/xiaoli_i2s_speaker_test/README.md) | S3 | 左声道、右声道和双声道测试 |
+| [I²S 扬声器诊断](firmware/arduino/xiaoli_i2s_speaker_test/README.md) | S3 | I²S 双声道测试音和引脚诊断 |
 | [遥控小车](firmware/car/README.md) | S3 | Wi-Fi 和 BLE 遥控、L298N、TCRT5000 循迹与诊断、路线记忆、OLED 和 I²C 扫描 |
 
 ## 共用模块
 
-- [板卡配置](components/board_profiles/src/cyeam_s3_cam.h)被 Mr-li 和两个 Arduino 诊断程序共用，集中管理 GOOUUU S3-CAM 的摄像头、I²S、板载 RGB 灯和 UART 引脚。 [接线与引脚冲突](docs/boards.md)
+- [板卡配置](components/board_profiles/src/)集中管理 GOOUUU S3-CAM 的摄像头、I²S 和 UART 引脚，也为小车固件和诊断程序提供统一的 OLED、电机和循迹接线。 [接线与引脚冲突](docs/boards.md)
 - [无线协议](components/rf_protocols/src/)包含 433 MHz 固定码脉宽校验和学习算法，以及极米 BLE 广播的编解码。组件可用普通 C++ 编译和测试。
 
 ## 从仓库根目录构建

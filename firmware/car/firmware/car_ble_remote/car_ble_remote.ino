@@ -10,6 +10,7 @@
 #include <Wire.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SH110X.h>
+#include <cyeam_s3_car.h>
 #include "line_search_logic.h"
 #include "manual_drive_logic.h"
 #include "route_memory_logic.h"
@@ -22,53 +23,45 @@
 #define CHARACTERISTIC_UUID_RX "6E400002-B5A3-F393-E0A9-E50E24DCCA9E"
 #define CHARACTERISTIC_UUID_TX "6E400003-B5A3-F393-E0A9-E50E24DCCA9E"
 
-#define ENA 5
-#define IN1 6
-#define IN2 7
-#define ENB 8
-#define IN3 9
-#define IN4 10
+namespace board = cyeam::s3_car;
 
-// Onboard RGB LED (WS2812)
-#define NEOPIXEL_PIN 48
-
-// OLED SH1106
-#define OLED_SDA 11
-#define OLED_SCL 12
 Adafruit_SH1106G display(128, 64, &Wire, -1);
 DNSServer dnsServer;
 WebServer webServer(WIFI_CONTROL_PORT);
 
-// Five-way TCRT5000 IR tracking sensor.
-// Order: far left, left, center, right, far right.
-#define IR_SENSOR_COUNT 5
-const uint8_t IR_PINS[IR_SENSOR_COUNT] = {13, 14, 15, 16, 17};
 const int LINE_BLACK_LEVEL = LOW;
 
 class MotorDriver {
 public:
   void init() {
-    ledcAttach(ENA, 1000, 8);
-    ledcAttach(ENB, 1000, 8);
-    pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);
-    pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT);
+    ledcAttach(board::kMotorEnableA, 1000, 8);
+    ledcAttach(board::kMotorEnableB, 1000, 8);
+    pinMode(board::kMotorInput1, OUTPUT);
+    pinMode(board::kMotorInput2, OUTPUT);
+    pinMode(board::kMotorInput3, OUTPUT);
+    pinMode(board::kMotorInput4, OUTPUT);
     stop();
   }
   void set(int left, int right) {
-    digitalWrite(IN1, left > 0); digitalWrite(IN2, left < 0);
-    digitalWrite(IN3, right > 0); digitalWrite(IN4, right < 0);
-    ledcWrite(ENA, constrain(abs(left), 0, 255));
-    ledcWrite(ENB, constrain(abs(right), 0, 255));
+    digitalWrite(board::kMotorInput1, left > 0);
+    digitalWrite(board::kMotorInput2, left < 0);
+    digitalWrite(board::kMotorInput3, right > 0);
+    digitalWrite(board::kMotorInput4, right < 0);
+    ledcWrite(board::kMotorEnableA, constrain(abs(left), 0, 255));
+    ledcWrite(board::kMotorEnableB, constrain(abs(right), 0, 255));
   }
   void stop() {
-    digitalWrite(IN1, LOW); digitalWrite(IN2, LOW);
-    digitalWrite(IN3, LOW); digitalWrite(IN4, LOW);
-    ledcWrite(ENA, 0); ledcWrite(ENB, 0);
+    digitalWrite(board::kMotorInput1, LOW);
+    digitalWrite(board::kMotorInput2, LOW);
+    digitalWrite(board::kMotorInput3, LOW);
+    digitalWrite(board::kMotorInput4, LOW);
+    ledcWrite(board::kMotorEnableA, 0);
+    ledcWrite(board::kMotorEnableB, 0);
   }
 };
 
 MotorDriver motor;
-Adafruit_NeoPixel rgb(1, NEOPIXEL_PIN, NEO_GRB + NEO_KHZ800);
+Adafruit_NeoPixel rgb(1, board::kOnboardRgbLed, NEO_GRB + NEO_KHZ800);
 
 enum DriveMode {
   MODE_REMOTE,
@@ -171,8 +164,8 @@ const char *routeStatusText() {
 }
 
 void initIrSensors() {
-  for (int i = 0; i < IR_SENSOR_COUNT; i++) {
-    pinMode(IR_PINS[i], INPUT_PULLUP);
+  for (int i = 0; i < board::kLineSensorCount; i++) {
+    pinMode(board::kLineSensorPins[i], INPUT_PULLUP);
   }
 }
 
@@ -182,8 +175,8 @@ bool lineSeesBlack(int index) {
 
 uint8_t readLineSensorMask() {
   uint8_t mask = 0;
-  for (int i = 0; i < IR_SENSOR_COUNT; i++) {
-    if (digitalRead(IR_PINS[i]) == LINE_BLACK_LEVEL) {
+  for (int i = 0; i < board::kLineSensorCount; i++) {
+    if (digitalRead(board::kLineSensorPins[i]) == LINE_BLACK_LEVEL) {
       mask |= 1u << i;
     }
   }
@@ -498,8 +491,8 @@ void handleControlCommand(const String &rxValue) {
 }
 
 void handleApiState() {
-  int activeSensors = lineTrackingActiveCount(lineSensorMask, IR_SENSOR_COUNT);
-  int lineError = lineTrackingPositionError(lineSensorMask, IR_SENSOR_COUNT, lastLineError);
+  int activeSensors = lineTrackingActiveCount(lineSensorMask, board::kLineSensorCount);
+  int lineError = lineTrackingPositionError(lineSensorMask, board::kLineSensorCount, lastLineError);
   int stationCount = wifiStationCount();
   String body;
   body.reserve(2200);
@@ -648,7 +641,7 @@ void drawBootTransformFrame(int frame) {
   int progress = (frame + 1) * 96 / BOOT_TRANSFORM_FRAME_COUNT;
   display.fillRect(16, 42, progress, 2, SH110X_WHITE);
 
-  for (int i = 0; i < IR_SENSOR_COUNT; i++) {
+  for (int i = 0; i < board::kLineSensorCount; i++) {
     int x = 34 + i * 12;
     display.drawCircle(x, 32, 3, SH110X_WHITE);
     if (frame >= i + 2) {
@@ -743,10 +736,10 @@ void drawDashboardArrow(char arrow) {
 }
 
 void drawLineSensorMiniBar(int x, int y) {
-  for (int i = 0; i < IR_SENSOR_COUNT; i++) {
+  for (int i = 0; i < board::kLineSensorCount; i++) {
     int px = x + i * 9;
     display.drawRect(px, y, 6, 6, SH110X_WHITE);
-    if (dashboardLineSensorSlotActive(lineSensorMask, i, IR_SENSOR_COUNT)) {
+    if (dashboardLineSensorSlotActive(lineSensorMask, i, board::kLineSensorCount)) {
       display.fillRect(px + 1, y + 1, 4, 4, SH110X_WHITE);
     }
   }
@@ -834,8 +827,8 @@ void updateDisplay() {
 
 void runLineTracking() {
   unsigned long now = millis();
-  int activeCount = lineTrackingActiveCount(lineSensorMask, IR_SENSOR_COUNT);
-  int error = lineTrackingPositionError(lineSensorMask, IR_SENSOR_COUNT, lastLineError);
+  int activeCount = lineTrackingActiveCount(lineSensorMask, board::kLineSensorCount);
+  int error = lineTrackingPositionError(lineSensorMask, board::kLineSensorCount, lastLineError);
   RouteSegmentKind observedKind = routeKindForLine(activeCount, error);
   int targetSpeed = routeAdjustedSpeed(observedKind);
 
@@ -844,7 +837,7 @@ void runLineTracking() {
     return;
   }
 
-  if (lineTrackingShouldSearchWide(lineSensorMask, IR_SENSOR_COUNT)) {
+  if (lineTrackingShouldSearchWide(lineSensorMask, board::kLineSensorCount)) {
     lastLineSeenAt = now;
     lastSeenLineActiveCount = activeCount;
     runWideLineSearch();
@@ -904,7 +897,7 @@ void setup() {
   initIrSensors();
   loadRouteMemory();
 
-  Wire.begin(11, 12);
+  Wire.begin(board::kOledSda, board::kOledScl);
   display.begin(0x3C, true);
   // If screen is blank, try 0x3D instead:
   // display.begin(0x3D, true);

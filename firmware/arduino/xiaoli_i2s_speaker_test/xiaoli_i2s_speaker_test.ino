@@ -28,7 +28,7 @@ void setup() {
   Serial.begin(115200);
   delay(1000);
   Serial.println("I2S simple tone");
-  Serial.printf("pins: BCLK=%d LRC=%d DIN=%d\n", I2S_BCLK, I2S_LRC, I2S_DIN);
+  Serial.printf("pins: BCLK=%d LRC=%d DIN=%d\n", board::kSpeakerBclk, board::kSpeakerWs, board::kSpeakerData);
 
   i2s.setPins(board::kSpeakerBclk, board::kSpeakerWs, board::kSpeakerData);
 

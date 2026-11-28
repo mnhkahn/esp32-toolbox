@@ -1,9 +1,12 @@
 #include <Wire.h>
+#include <cyeam_s3_car.h>
+
+namespace board = cyeam::s3_car;
 
 void setup() {
   Serial.begin(115200);
   delay(3000);
-  Wire.begin(11, 12);
+  Wire.begin(board::kOledSda, board::kOledScl);
   Serial.println("Scanning I2C...");
 
   for (byte addr = 1; addr < 127; addr++) {

@@ -11,13 +11,10 @@ Uploading this sketch replaces the normal Xiaozhi firmware until you flash
   - BCLK: GPIO 40
   - LRCK/WS: GPIO 41
   - DOUT: GPIO 39
-- Plays repeated 2-second tones in this order:
-  - left channel only
-  - right channel only
-  - both channels
-- Prints the active channel to USB serial at 115200 baud.
+- Plays a continuous 440 Hz tone on both stereo slots.
+- Prints the assigned pins and I²S startup status on USB serial at 115200 baud.
 
-If any segment is audible, the speaker hardware path works and the problem is
+If the tone is audible, the speaker hardware path works and the problem is
 inside the Xiaozhi firmware audio path. If no segment is audible, check the
 speaker pins, amplifier enable/shutdown wiring, speaker power, and speaker
 connection.
