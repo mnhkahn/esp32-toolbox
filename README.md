@@ -2,12 +2,14 @@
 
 把小李和 Mr-li 的 ESP32 固件、板卡引脚、接线和诊断工具放在一个仓库。每套固件独立构建，共用的板级定义和协议代码放在 `components/`。
 
-| 项目 | 芯片 | 已纳入的能力 |
+## 项目怎么接
+
+| 项目和操作步骤 | 对接对象 | 电路图 |
 | --- | --- | --- |
-| [小李语音终端](firmware/xiaozhi/README.md) | C3、S3 | 小智固件、板卡配置、唤醒和语音对话、屏幕表情、S3 摄像头及本地诊断 |
-| [Mr-li 家居控制](firmware/mr-li/README.md) | C3、S3 | Wi-Fi 配网、USB 串口 JSON、LAN HTTP、极米 BLE 开机、433 MHz 窗帘、Home Assistant 和 MCP。S3 另有语音唤醒与 WS2812B 灯环、音乐律动 |
-| [摄像头诊断](firmware/arduino/xiaoli_camera_webserver/README.md) | S3 | Arduino 热点、MJPEG 预览、单帧拍照和画质调整 |
-| [I²S 扬声器诊断](firmware/arduino/xiaoli_i2s_speaker_test/README.md) | S3 | I²S 双声道测试音和引脚诊断 |
+| [小李语音终端](firmware/xiaozhi/README.md) | C3/S3 连接小李 Go 服务端。OTA 接口给出 WebSocket 配置，语音对话由服务端接 ASR、LLM 和 TTS。 | [Trae C3](firmware/xiaozhi/diagrams/trae-c3-schematic.svg) · [S3-CAM](firmware/xiaozhi/diagrams/s3-cam-schematic.svg) |
+| [Mr-li 家居控制](firmware/mr-li/README.md) | Home Assistant 走局域网 HTTP，MCP 客户端可走 USB 适配器。S3 语音由 Mr-li 主机接收录音并运行 ASR 和智能体。 | [麦克风与灯环](firmware/mr-li/diagrams/s3-mic-light-schematic.svg) · [433 MHz 收发](firmware/mr-li/diagrams/rf433-schematic.svg) |
+| [摄像头诊断](firmware/arduino/xiaoli_camera_webserver/README.md) | 手机或电脑通过 Wi-Fi 直连板上的 HTTP/MJPEG 服务。 | [OV2640](firmware/arduino/xiaoli_camera_webserver/diagrams/ov2640-schematic.svg) |
+| [I²S 扬声器诊断](firmware/arduino/xiaoli_i2s_speaker_test/README.md) | GPIO 接 I²S 功放和扬声器，电脑通过 USB 查看启动日志。 | [MAX98357A](firmware/arduino/xiaoli_i2s_speaker_test/diagrams/max98357a-schematic.svg) |
 
 ## 共用模块
 

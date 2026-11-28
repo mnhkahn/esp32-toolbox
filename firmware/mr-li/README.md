@@ -6,7 +6,25 @@
 硬件固件提供本地唤醒和设备控制，语音转写与智能体运行在 Mr-li 主机。
 设备支持 Wi-Fi 本地 HTTP 接入 Home Assistant，也保留 USB MCP 适配器。
 
-### ESP32-S3 本地语音唤醒
+## 对接对象与验收
+
+| 用途 | 对端和协议 | 接好后检查 |
+| --- | --- | --- |
+| 极米、窗帘、灯环 | Home Assistant 或其他局域网客户端 → ESP32 的 HTTP API，使用 `Authorization: Bearer <api_token>`。板上经 BLE 唤醒极米、经 433 MHz 模块控制窗帘。 | 先确认 `GET /api/status` 返回设备状态，再核对对应设备动作。极米返回 `accepted` 只说明板子接到请求。 |
+| USB 调试和 MCP | MCP 客户端 → 本机 `mcp_bridge.py`（stdio MCP）→ ESP32（USB 串口逐行 JSON）。 | 客户端加载 `self.hardware.command` 后，先调用 `network.status` 或 `xgimi.status`。 [MCP 配置](#mcp-接入) |
+| S3 语音 | [Mr-li 主机服务](https://github.com/mnhkahn/mr-li) → ESP32 的 `/api/voice/*`。S3 识别唤醒词并录音；主机提供提示音、语音转写和智能体。 | 主机先运行 `scripts/run.sh voice-check`。唤醒后观察板载灯、主机提示音和一条成功转写。 [语音接入](#esp32-s3-本地语音唤醒) |
+
+要接入 HTTP 或语音，先用 USB 执行 [配网](#wi-fi-与-home-assistant-接入)。`configure_wifi.py` 会保存 `.local/connection.json`（`base_url`、`api_token`、`last_ip`）和 Home Assistant 用的 `.local/ha-secrets.yaml`。主机与板子需要在互通的局域网。只走 USB MCP 时可跳过 Wi-Fi 配网。
+
+## 电路图
+
+![Mr-li S3 麦克风和灯环电路图](diagrams/s3-mic-light-schematic.svg)
+
+![Mr-li S3 433 MHz 收发电路图](diagrams/rf433-schematic.svg)
+
+灯环和麦克风为 S3 的可选外设；极米唤醒使用板载 BLE。433 MHz 图是 S3 的额定 5 V 电平适配接法。C3 可以发射已准备好的兼容固定码，板上射频学习使用 S3 的 RMT DMA。 [RF433 接线和验证](RF433_WIRING.md)
+
+## ESP32-S3 本地语音唤醒
 
 S3-CAM 的 INMP441 麦克风沿用 GPIO1（WS）、GPIO2（SCK）、GPIO42（SD）、3V3 和 GND。
 构建时将支持“小李”唤醒的中文 MultiNet 模型打包到独立的 `model` 分区；首次升级须同时写入
@@ -20,11 +38,12 @@ S3-CAM 的 INMP441 麦克风沿用 GPIO1（WS）、GPIO2（SCK）、GPIO42（SD�
 读取该段音频，本地 ASR 转成文本。录音约 30 秒过期，每轮都需要重新唤醒。
 板载灯蓝色表示已识别唤醒词、正在等主机提示，绿色表示正在录音，结束后熄灭。
 
+主机轮询 `GET /api/voice/status` 取得 `boot_id` 和 `pending_wake`。提示音播完后，向
+`POST /api/voice/listen` 发送 `{"boot_id": 当前启动编号, "wake": pending_wake}`。
+板子更新 `recording_wake` 后，主机读取 `GET /api/voice/recording.wav`，按
+`X-Mr-Li-Wake: <boot_id>-<wake>` 核对是本轮 WAV，再交给 ASR。三个接口使用配网时生成的 Bearer token。
+
 模型也可以通过内置工具 `teacher_ask_user_question` 提问。主机说完问题后，请等灯变绿就直接回答，无需再次唤醒。此路径需要支持 `on_demand_capture` 的固件。主机使用认证的 `POST /api/voice/listen`，带当前 `boot_id` 和 `wake: 0`。固件返回本次 `capture` 编号，主机只读取编号相符的录音。
-
-主要调用链：`Home Assistant → 家庭 Wi-Fi / HTTP → ESP32 → 蓝牙 → 极米`。
-
-可选调用链：`MCP 客户端 → Mac 上的 mcp_bridge.py → USB → ESP32 → 蓝牙 → 极米`。
 
 ## GPIO14 灯环（ESP32-S3）
 
@@ -143,14 +162,31 @@ MCP 适配器不必运行。板子仍应放在投影附近。无需 MQTT broker 
 脚本生成 `.local/connection.json` 与 `.local/ha-secrets.yaml`（权限 600，Git
 忽略）。在 HA 配置中启用 `homeassistant.packages: !include_dir_named packages`，
 复制 [HA package](home-assistant/mr_li_esp32.yaml) 到 `packages/`，将生成的
-三个 secret 合并到 HA 的 `secrets.yaml`，检查配置后重启 HA。
+三个 secret 合并到 HA 的 `secrets.yaml`，检查配置后重启 HA。接入窗帘时再复制
+[窗帘 package](home-assistant/mr_li_curtain.yaml) 并按 [RF433.md](RF433.md) 增加
+`mr_li_rf_command_url_template`。
 不要覆盖现有的配置或 secrets 文件。
 
 HA 提供 `script.mr_li_xgimi_power_on`、名为“极米蓝牙开机”的按钮和控制器状态
 传感器。脚本可由自动化调用；语音识别和打开投影内 APP 属于另一条控制链路，
 此处没有配置语音助手。
 
-网络 API 均要求 `Authorization: Bearer <api_token>`：
+网络 API 均要求 `Authorization: Bearer <api_token>`。可在固件目录使用生成的连接文件验证 HTTP，命令仅打印设备状态。
+
+```sh
+.venv/bin/python - <<'PYTHON'
+import json
+from pathlib import Path
+from urllib.request import ProxyHandler, Request, build_opener
+
+config = json.loads(Path(".local/connection.json").read_text())
+request = Request(config["base_url"].rstrip("/") + "/api/status", headers={
+    "Authorization": "Bearer " + config["api_token"],
+})
+with build_opener(ProxyHandler({})).open(request, timeout=5) as response:
+    print(response.read().decode())
+PYTHON
+```
 
 | 请求 | 行为 |
 |---|---|

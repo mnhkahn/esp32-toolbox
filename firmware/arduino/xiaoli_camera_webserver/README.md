@@ -1,25 +1,31 @@
-# Xiaoli Camera WebServer
+# 小李摄像头诊断
 
-Standalone Arduino firmware for checking the Xiaoli ESP32-S3 camera in a browser.
+这套 Arduino 固件用于单独验证 GOOUUU ESP32-S3-CAM 的 OV2640 摄像头。ESP32 自己提供网页和视频流，手机或电脑是 HTTP 客户端。烧录前按 [小李烧录说明](../../xiaozhi/README.md#构建与烧录) 备份设备，诊断结束后可恢复原固件。
 
-This sketch is separate from the normal `xiaozhi-esp32` firmware. Uploading it
-will replace the currently running Xiaoli firmware until you flash `xiaozhi-esp32`
-again.
+## 对接浏览器
 
-## Behavior
+1. 通过 USB 给板子供电。电脑或手机加入 `Xiaoli-Camera` 热点，使用固件默认的调试密码 `xiaoli123456`。
+2. 打开 `http://192.168.4.1/`，应能看到实时画面，并可调整分辨率、JPEG 画质等。
+3. 如需单独核对抓图，执行 `curl --fail -o capture.jpg http://192.168.4.1/capture`，打开下载的 JPEG。
 
-- Starts a local Wi-Fi access point by default.
-- AP SSID: `Xiaoli-Camera`
-- AP password: `xiaoli123456`
-- Web UI: `http://192.168.4.1/`
-- MJPEG stream: `http://192.168.4.1:81/stream`
-- Single capture: `http://192.168.4.1/capture`
+| 请求 | 用途 |
+| --- | --- |
+| `GET http://192.168.4.1/` | 控制网页 |
+| `GET http://192.168.4.1/capture` | 单张 JPEG |
+| `GET http://192.168.4.1:81/stream` | MJPEG 连续视频流 |
+| `GET http://192.168.4.1/control` | 网页用来调整相机参数的接口 |
 
-The web UI can switch resolution and JPEG quality at runtime.
+视频流端口是 TCP 81。调试接口提供给直接连接热点或同一可信局域网的客户端。
+
+## 电路图
+
+![GOOUUU S3-CAM 到 OV2640 的 FPC 摄像头电路图](diagrams/ov2640-schematic.svg)
+
+使用板上的原装规格相机排线。图中的 GPIO 是固件对应的逻辑信号，插接顺序和供电由开发板的 FPC 与板载电路决定。
 
 ## Arduino IDE
 
-Install `components/board_profiles` as a local Arduino library, then use these settings:
+先把 `components/board_profiles` 安装为本地 Arduino 库，再按下面的设置编译和烧录。
 
 - Board: `ESP32S3 Dev Module`
 - USB Mode: `Hardware CDC and JTAG`
@@ -30,11 +36,11 @@ Install `components/board_profiles` as a local Arduino library, then use these s
 - Partition Scheme: `Huge APP (3MB No OTA/1MB SPIFFS)`
 - Upload Speed: `921600`
 
-Open `xiaoli_camera_webserver.ino` in Arduino IDE, then upload.
+打开 `xiaoli_camera_webserver.ino` 后上传。
 
 ## arduino-cli
 
-Compile:
+从 Toolbox 根目录编译。
 
 ```sh
 arduino-cli compile \
@@ -43,7 +49,7 @@ arduino-cli compile \
   firmware/arduino/xiaoli_camera_webserver
 ```
 
-Upload:
+烧录时将串口替换成实物的端口。
 
 ```sh
 arduino-cli upload \
@@ -52,13 +58,6 @@ arduino-cli upload \
   firmware/arduino/xiaoli_camera_webserver
 ```
 
-## Router Wi-Fi mode
+## 接入现有 Wi-Fi
 
-By default the sketch uses AP mode. To connect it to a router instead, edit:
-
-```cpp
-static const char *WIFI_SSID = "";
-static const char *WIFI_PASSWORD = "";
-```
-
-If router Wi-Fi connection fails, it falls back to AP mode.
+在本地草图中填写 `WIFI_SSID`、`WIFI_PASSWORD` 并重新编译烧录。成功后从 115200 波特率的 USB 串口读取 `STA ready` 后的 IP，手机或电脑在同一局域网把上表的 IP 换成该地址。连不上路由器时，固件会返回热点模式。

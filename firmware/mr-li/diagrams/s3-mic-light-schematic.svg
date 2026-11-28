@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="509" viewBox="0 0 900 509" role="img" aria-labelledby="title description">
+  <title id="title">Mr-li S3 microphone and light ring</title>
+  <desc id="description">INMP441 at 3.3 V · WS2812B ring at 5 V</desc>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+    <rect x="0" y="0" width="900" height="509" rx="0" fill="#fff" stroke="none"/>
+    <text x="32" y="45" font-size="30" font-weight="700" fill="#182933" text-anchor="start">Mr-li S3 microphone and light ring</text>
+    <text x="32" y="72" font-size="16" font-weight="500" fill="#49616d" text-anchor="start">INMP441 at 3.3 V · WS2812B ring at 5 V</text>
+    <rect x="32" y="100" width="246" height="173" rx="6" fill="#f3f7fa" stroke="#8195a3"/>
+    <text x="45" y="124" font-size="18" font-weight="700" fill="#182933" text-anchor="start">ESP32-S3-CAM</text>
+    <rect x="622" y="100" width="246" height="173" rx="6" fill="#f3f7fa" stroke="#8195a3"/>
+    <text x="635" y="124" font-size="18" font-weight="700" fill="#182933" text-anchor="start">INMP441 microphone</text>
+    <path d="M278 143 L622 143" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="278" cy="143" r="3.1" fill="#116b81"/>
+    <circle cx="622" cy="143" r="3.1" fill="#116b81"/>
+    <text x="265" y="148" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GPIO2</text>
+    <text x="635" y="148" font-size="16" font-weight="500" fill="#182933" text-anchor="start">SCK</text>
+    <path d="M278 168 L622 168" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="278" cy="168" r="3.1" fill="#116b81"/>
+    <circle cx="622" cy="168" r="3.1" fill="#116b81"/>
+    <text x="265" y="173" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GPIO1</text>
+    <text x="635" y="173" font-size="16" font-weight="500" fill="#182933" text-anchor="start">WS</text>
+    <path d="M278 193 L622 193" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="278" cy="193" r="3.1" fill="#116b81"/>
+    <circle cx="622" cy="193" r="3.1" fill="#116b81"/>
+    <text x="265" y="198" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GPIO42  I²S RX</text>
+    <text x="635" y="198" font-size="16" font-weight="500" fill="#182933" text-anchor="start">SD</text>
+    <path d="M278 218 L622 218" fill="none" stroke="#ab4a18" stroke-width="2"/>
+    <circle cx="278" cy="218" r="3.1" fill="#ab4a18"/>
+    <circle cx="622" cy="218" r="3.1" fill="#ab4a18"/>
+    <text x="265" y="223" font-size="16" font-weight="500" fill="#182933" text-anchor="end">3V3</text>
+    <text x="635" y="223" font-size="16" font-weight="500" fill="#182933" text-anchor="start">VDD</text>
+    <path d="M278 243 L622 243" fill="none" stroke="#424d59" stroke-width="2"/>
+    <circle cx="278" cy="243" r="3.1" fill="#424d59"/>
+    <circle cx="622" cy="243" r="3.1" fill="#424d59"/>
+    <text x="265" y="248" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GND</text>
+    <text x="635" y="248" font-size="16" font-weight="500" fill="#182933" text-anchor="start">GND and L/R</text>
+    <rect x="32" y="294" width="207" height="116" rx="6" fill="#f3f7fa" stroke="#8195a3"/>
+    <text x="45" y="318" font-size="18" font-weight="700" fill="#182933" text-anchor="start">ESP32-S3-CAM</text>
+    <rect x="351" y="294" width="207" height="116" rx="6" fill="#f3f7fa" stroke="#8195a3"/>
+    <text x="364" y="318" font-size="18" font-weight="700" fill="#182933" text-anchor="start">74AHCT125 · 1ch</text>
+    <rect x="661" y="294" width="207" height="116" rx="6" fill="#f3f7fa" stroke="#8195a3"/>
+    <text x="674" y="318" font-size="18" font-weight="700" fill="#182933" text-anchor="start">WS2812B light ring</text>
+    <path d="M239 349 L351 349" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="239" cy="349" r="3.1" fill="#116b81"/>
+    <circle cx="351" cy="349" r="3.1" fill="#116b81"/>
+    <path d="M558 349 L661 349" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="558" cy="349" r="3.1" fill="#116b81"/>
+    <circle cx="661" cy="349" r="3.1" fill="#116b81"/>
+    <text x="226" y="354" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GPIO14</text>
+    <text x="364" y="354" font-size="16" font-weight="500" fill="#182933" text-anchor="start">A</text>
+    <text x="545" y="354" font-size="16" font-weight="500" fill="#182933" text-anchor="end">Y</text>
+    <text x="674" y="354" font-size="16" font-weight="500" fill="#182933" text-anchor="start">DIN</text>
+    <text x="45" y="385" font-size="16" font-weight="500" fill="#424d59" text-anchor="start">GND → common GND</text>
+    <text x="364" y="379" font-size="16" font-weight="500" fill="#ab4a18" text-anchor="start">VCC → 5 V</text>
+    <text x="364" y="400" font-size="14" font-weight="500" fill="#424d59" text-anchor="start">/OE, GND → common GND</text>
+    <text x="674" y="379" font-size="16" font-weight="500" fill="#ab4a18" text-anchor="start">VCC → 5 V</text>
+    <text x="674" y="400" font-size="14" font-weight="500" fill="#424d59" text-anchor="start">GND → common GND</text>
+    <path d="M32 443 L868 443" fill="none" stroke="#8195a3" stroke-width="1"/>
+    <text x="32" y="465" font-size="15" font-weight="500" fill="#49616d" text-anchor="start">Logic buffer and LED ring share the 5 V supply net. All ground labels share the board ground.</text>
+    <text x="32" y="487" font-size="15" font-weight="500" fill="#49616d" text-anchor="start">Use 100 nF across the buffer supply. Tie unused inputs to GND and unused /OE pins to 5 V.</text>
+  </g>
+</svg>

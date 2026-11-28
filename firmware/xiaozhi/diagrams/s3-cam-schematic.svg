@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="760" viewBox="0 0 900 760" role="img" aria-labelledby="title description">
+  <title id="title">GOOUUU ESP32-S3-CAM · Xiaoli</title>
+  <desc id="description">Module schematic for the Xiaoli S3 firmware profile</desc>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+    <rect x="0" y="0" width="900" height="760" rx="0" fill="#fff" stroke="none"/>
+    <text x="32" y="45" font-size="30" font-weight="700" fill="#182933" text-anchor="start">GOOUUU ESP32-S3-CAM · Xiaoli</text>
+    <text x="32" y="72" font-size="16" font-weight="500" fill="#49616d" text-anchor="start">Module schematic for the Xiaoli S3 firmware profile</text>
+    <rect x="32" y="100" width="246" height="223" rx="6" fill="#f3f7fa" stroke="#8195a3"/>
+    <text x="45" y="124" font-size="18" font-weight="700" fill="#182933" text-anchor="start">ESP32-S3-CAM</text>
+    <rect x="622" y="100" width="246" height="223" rx="6" fill="#f3f7fa" stroke="#8195a3"/>
+    <text x="635" y="124" font-size="18" font-weight="700" fill="#182933" text-anchor="start">ST7789 display</text>
+    <path d="M278 143 L622 143" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="278" cy="143" r="3.1" fill="#116b81"/>
+    <circle cx="622" cy="143" r="3.1" fill="#116b81"/>
+    <text x="265" y="148" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GPIO20</text>
+    <text x="635" y="148" font-size="16" font-weight="500" fill="#182933" text-anchor="start">MOSI</text>
+    <path d="M278 168 L622 168" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="278" cy="168" r="3.1" fill="#116b81"/>
+    <circle cx="622" cy="168" r="3.1" fill="#116b81"/>
+    <text x="265" y="173" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GPIO19</text>
+    <text x="635" y="173" font-size="16" font-weight="500" fill="#182933" text-anchor="start">SCLK</text>
+    <path d="M278 193 L622 193" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="278" cy="193" r="3.1" fill="#116b81"/>
+    <circle cx="622" cy="193" r="3.1" fill="#116b81"/>
+    <text x="265" y="198" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GPIO45</text>
+    <text x="635" y="198" font-size="16" font-weight="500" fill="#182933" text-anchor="start">CS</text>
+    <path d="M278 218 L622 218" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="278" cy="218" r="3.1" fill="#116b81"/>
+    <circle cx="622" cy="218" r="3.1" fill="#116b81"/>
+    <text x="265" y="223" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GPIO47</text>
+    <text x="635" y="223" font-size="16" font-weight="500" fill="#182933" text-anchor="start">DC</text>
+    <path d="M278 243 L622 243" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="278" cy="243" r="3.1" fill="#116b81"/>
+    <circle cx="622" cy="243" r="3.1" fill="#116b81"/>
+    <text x="265" y="248" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GPIO21</text>
+    <text x="635" y="248" font-size="16" font-weight="500" fill="#182933" text-anchor="start">RST</text>
+    <path d="M278 268 L622 268" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="278" cy="268" r="3.1" fill="#116b81"/>
+    <circle cx="622" cy="268" r="3.1" fill="#116b81"/>
+    <text x="265" y="273" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GPIO38</text>
+    <text x="635" y="273" font-size="16" font-weight="500" fill="#182933" text-anchor="start">Backlight</text>
+    <path d="M278 293 L622 293" fill="none" stroke="#424d59" stroke-width="2"/>
+    <circle cx="278" cy="293" r="3.1" fill="#424d59"/>
+    <circle cx="622" cy="293" r="3.1" fill="#424d59"/>
+    <text x="265" y="298" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GND</text>
+    <text x="635" y="298" font-size="16" font-weight="500" fill="#182933" text-anchor="start">GND</text>
+    <rect x="32" y="341" width="246" height="173" rx="6" fill="#f3f7fa" stroke="#8195a3"/>
+    <text x="45" y="365" font-size="18" font-weight="700" fill="#182933" text-anchor="start">ESP32-S3-CAM</text>
+    <rect x="622" y="341" width="246" height="173" rx="6" fill="#f3f7fa" stroke="#8195a3"/>
+    <text x="635" y="365" font-size="18" font-weight="700" fill="#182933" text-anchor="start">INMP441 microphone</text>
+    <path d="M278 384 L622 384" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="278" cy="384" r="3.1" fill="#116b81"/>
+    <circle cx="622" cy="384" r="3.1" fill="#116b81"/>
+    <text x="265" y="389" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GPIO2</text>
+    <text x="635" y="389" font-size="16" font-weight="500" fill="#182933" text-anchor="start">SCK</text>
+    <path d="M278 409 L622 409" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="278" cy="409" r="3.1" fill="#116b81"/>
+    <circle cx="622" cy="409" r="3.1" fill="#116b81"/>
+    <text x="265" y="414" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GPIO1</text>
+    <text x="635" y="414" font-size="16" font-weight="500" fill="#182933" text-anchor="start">WS</text>
+    <path d="M278 434 L622 434" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="278" cy="434" r="3.1" fill="#116b81"/>
+    <circle cx="622" cy="434" r="3.1" fill="#116b81"/>
+    <text x="265" y="439" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GPIO42  I²S RX</text>
+    <text x="635" y="439" font-size="16" font-weight="500" fill="#182933" text-anchor="start">SD</text>
+    <path d="M278 459 L622 459" fill="none" stroke="#ab4a18" stroke-width="2"/>
+    <circle cx="278" cy="459" r="3.1" fill="#ab4a18"/>
+    <circle cx="622" cy="459" r="3.1" fill="#ab4a18"/>
+    <text x="265" y="464" font-size="16" font-weight="500" fill="#182933" text-anchor="end">3V3</text>
+    <text x="635" y="464" font-size="16" font-weight="500" fill="#182933" text-anchor="start">VDD</text>
+    <path d="M278 484 L622 484" fill="none" stroke="#424d59" stroke-width="2"/>
+    <circle cx="278" cy="484" r="3.1" fill="#424d59"/>
+    <circle cx="622" cy="484" r="3.1" fill="#424d59"/>
+    <text x="265" y="489" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GND</text>
+    <text x="635" y="489" font-size="16" font-weight="500" fill="#182933" text-anchor="start">GND and L/R</text>
+    <rect x="32" y="532" width="246" height="148" rx="6" fill="#f3f7fa" stroke="#8195a3"/>
+    <text x="45" y="556" font-size="18" font-weight="700" fill="#182933" text-anchor="start">ESP32-S3-CAM</text>
+    <rect x="622" y="532" width="246" height="148" rx="6" fill="#f3f7fa" stroke="#8195a3"/>
+    <text x="635" y="556" font-size="18" font-weight="700" fill="#182933" text-anchor="start">MAX98357A amplifier</text>
+    <path d="M278 575 L622 575" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="278" cy="575" r="3.1" fill="#116b81"/>
+    <circle cx="622" cy="575" r="3.1" fill="#116b81"/>
+    <text x="265" y="580" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GPIO40</text>
+    <text x="635" y="580" font-size="16" font-weight="500" fill="#182933" text-anchor="start">BCLK</text>
+    <path d="M278 600 L622 600" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="278" cy="600" r="3.1" fill="#116b81"/>
+    <circle cx="622" cy="600" r="3.1" fill="#116b81"/>
+    <text x="265" y="605" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GPIO41</text>
+    <text x="635" y="605" font-size="16" font-weight="500" fill="#182933" text-anchor="start">LRCLK</text>
+    <path d="M278 625 L622 625" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="278" cy="625" r="3.1" fill="#116b81"/>
+    <circle cx="622" cy="625" r="3.1" fill="#116b81"/>
+    <text x="265" y="630" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GPIO39  I²S TX</text>
+    <text x="635" y="630" font-size="16" font-weight="500" fill="#182933" text-anchor="start">DIN</text>
+    <path d="M278 650 L622 650" fill="none" stroke="#424d59" stroke-width="2"/>
+    <circle cx="278" cy="650" r="3.1" fill="#424d59"/>
+    <circle cx="622" cy="650" r="3.1" fill="#424d59"/>
+    <text x="265" y="655" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GND</text>
+    <text x="635" y="655" font-size="16" font-weight="500" fill="#182933" text-anchor="start">GND</text>
+    <path d="M32 694 L868 694" fill="none" stroke="#8195a3" stroke-width="1"/>
+    <text x="32" y="716" font-size="15" font-weight="500" fill="#49616d" text-anchor="start">Display VCC follows the display module rating. Connect amplifier VIN to regulated 5 V.</text>
+    <text x="32" y="738" font-size="15" font-weight="500" fill="#49616d" text-anchor="start">The OV2640 is connected through the board FPC. See the separate camera and speaker schematics.</text>
+  </g>
+</svg>

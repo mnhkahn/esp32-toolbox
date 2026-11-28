@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="406" viewBox="0 0 900 406" role="img" aria-labelledby="title description">
+  <title id="title">MAX98357A speaker test</title>
+  <desc id="description">GOOUUU ESP32-S3-CAM · I²S amplifier and floating speaker load</desc>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+    <rect x="0" y="0" width="900" height="406" rx="0" fill="#fff" stroke="none"/>
+    <text x="32" y="45" font-size="30" font-weight="700" fill="#182933" text-anchor="start">MAX98357A speaker test</text>
+    <text x="32" y="72" font-size="16" font-weight="500" fill="#49616d" text-anchor="start">GOOUUU ESP32-S3-CAM · I²S amplifier and floating speaker load</text>
+    <rect x="32" y="107" width="230" height="185" rx="6" fill="#f3f7fa" stroke="#8195a3"/>
+    <text x="45" y="131" font-size="18" font-weight="700" fill="#182933" text-anchor="start">ESP32-S3-CAM</text>
+    <text x="45" y="154" font-size="14" font-weight="500" fill="#49616d" text-anchor="start">USB power and serial log</text>
+    <rect x="412" y="107" width="237" height="185" rx="6" fill="#f3f7fa" stroke="#8195a3"/>
+    <text x="425" y="131" font-size="18" font-weight="700" fill="#182933" text-anchor="start">MAX98357A module</text>
+    <text x="425" y="154" font-size="14" font-weight="500" fill="#49616d" text-anchor="start">Set SD/EN per module</text>
+    <path d="M262 170 L412 170" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="262" cy="170" r="3.1" fill="#116b81"/>
+    <circle cx="412" cy="170" r="3.1" fill="#116b81"/>
+    <text x="249" y="175" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GPIO40</text>
+    <text x="425" y="175" font-size="16" font-weight="500" fill="#182933" text-anchor="start">BCLK</text>
+    <path d="M262 198 L412 198" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="262" cy="198" r="3.1" fill="#116b81"/>
+    <circle cx="412" cy="198" r="3.1" fill="#116b81"/>
+    <text x="249" y="203" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GPIO41</text>
+    <text x="425" y="203" font-size="16" font-weight="500" fill="#182933" text-anchor="start">LRCLK / WS</text>
+    <path d="M262 226 L412 226" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="262" cy="226" r="3.1" fill="#116b81"/>
+    <circle cx="412" cy="226" r="3.1" fill="#116b81"/>
+    <text x="249" y="231" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GPIO39</text>
+    <text x="425" y="231" font-size="16" font-weight="500" fill="#182933" text-anchor="start">DIN</text>
+    <path d="M262 259 L412 259" fill="none" stroke="#424d59" stroke-width="2"/>
+    <circle cx="262" cy="259" r="3.1" fill="#424d59"/>
+    <circle cx="412" cy="259" r="3.1" fill="#424d59"/>
+    <text x="249" y="264" font-size="16" font-weight="500" fill="#182933" text-anchor="end">GND</text>
+    <text x="425" y="264" font-size="16" font-weight="500" fill="#182933" text-anchor="start">GND</text>
+    <path d="M540 292 L540 321" fill="none" stroke="#ab4a18" stroke-width="2"/>
+    <circle cx="540" cy="292" r="3.1" fill="#ab4a18"/>
+    <text x="555" y="320" font-size="16" font-weight="500" fill="#ab4a18" text-anchor="start">VIN → regulated 5 V</text>
+    <rect x="777" y="167" width="91" height="96" rx="6" fill="#f3f7fa" stroke="#8195a3"/>
+    <text x="822" y="220" font-size="16" font-weight="700" fill="#182933" text-anchor="middle">Speaker</text>
+    <path d="M649 190 L777 190" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="649" cy="190" r="3.1" fill="#116b81"/>
+    <circle cx="777" cy="190" r="3.1" fill="#116b81"/>
+    <text x="635" y="195" font-size="16" font-weight="500" fill="#182933" text-anchor="end">SPK+</text>
+    <path d="M649 240 L777 240" fill="none" stroke="#116b81" stroke-width="2"/>
+    <circle cx="649" cy="240" r="3.1" fill="#116b81"/>
+    <circle cx="777" cy="240" r="3.1" fill="#116b81"/>
+    <text x="635" y="245" font-size="16" font-weight="500" fill="#182933" text-anchor="end">SPK−</text>
+    <path d="M32 362 L868 362" fill="none" stroke="#8195a3" stroke-width="1"/>
+    <text x="32" y="384" font-size="15" font-weight="500" fill="#49616d" text-anchor="start">Join amplifier and ESP32 ground. Both speaker leads go to the two amplifier outputs.</text>
+  </g>
+</svg>

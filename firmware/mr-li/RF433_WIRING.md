@@ -9,11 +9,11 @@
 第27行橙桥；原右侧红色供电轨是3.3V。
 
 **麦克风保留，电源、地、L/R和GPIO1/2/42信号线原样不动；仅拆屏幕、功放及其
-专用线路。** 射频21/47与麦克风不冲突。当前固件未启用录音，后续可在同一接线上扩展。
+专用线路。** 射频21/47与麦克风不冲突。当前 S3 固件使用这套麦克风接线进行语音唤醒和录音。
 
-固件固定配置：**TX GPIO21，RX GPIO47**。依据 [小李烧录指南](https://github.com/mnhkahn/xiaoli/blob/de083dccbdd43ea94f62344495ee52fc51e2f38f/docs/flash-guide.md) 和
+这块 S3 的接线配置为 **TX GPIO21、RX GPIO47**。依据 [小李烧录指南](https://github.com/mnhkahn/xiaoli/blob/de083dccbdd43ea94f62344495ee52fc51e2f38f/docs/flash-guide.md) 和
 [小李 S3-CAM 板卡配置](https://github.com/mnhkahn/xiaoli/blob/de083dccbdd43ea94f62344495ee52fc51e2f38f/xiaozhi-esp32/main/boards/bread-compact-wifi-s3cam/config.h)：旧相机用了
-GPIO4/5；21/47 分别是旧屏幕 RST/DC。独立固件没有屏幕、相机和音频驱动。
+GPIO4/5；21/47 分别是旧屏幕 RST/DC。Mr-li 固件会复用这些屏幕引脚，板载相机和原 I²S 扬声器不参与此接法。
 如果排针 21/47 还连着屏幕跳线，先将这两根屏幕线拔掉。这里“21/47”指 GPIO
 丝印编号，不是数排针的第 21/47 根。
 
