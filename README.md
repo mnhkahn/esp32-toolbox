@@ -25,7 +25,8 @@ firmware/mr-li/build.sh s3
 
 git submodule update --init firmware/xiaozhi/xiaoli
 python firmware/xiaozhi/build.py c3
-python firmware/xiaozhi/build.py s3
+python firmware/xiaozhi/build.py s3 --s3-assets \
+  ../xiaoli/xiaozhi-esp32/main/boards/bread-compact-wifi-s3cam/assets.bin
 ```
 
 Arduino 固件的 CLI 命令和依赖在上表各自的说明里。现有主机测试可从仓库根目录运行，无需接板。
