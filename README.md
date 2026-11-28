@@ -1,13 +1,13 @@
 # ESP32 Toolbox
 
-集中维护小李、智能音箱的 ESP32 固件、板卡引脚、接线和诊断工具。每套固件独立构建，共用的板级定义和协议代码放在 `components/`。
+集中维护小李、智能台灯的 ESP32 固件、板卡引脚、接线和诊断工具。每套固件独立构建，共用的板级定义和协议代码放在 `components/`。
 
 ## 项目怎么接
 
 | 项目和操作步骤 | 对接对象 | 电路图 |
 | --- | --- | --- |
 | [小李语音终端](firmware/xiaozhi/README.md) | C3/S3 连接小李 Go 服务端。OTA 接口给出 WebSocket 配置，语音对话由服务端接 ASR、LLM 和 TTS。 | [Trae C3](firmware/xiaozhi/diagrams/trae-c3-schematic.svg) · [S3-CAM](firmware/xiaozhi/diagrams/s3-cam-schematic.svg) |
-| [智能音箱](firmware/smart-speaker/README.md) | Home Assistant 走局域网 HTTP，MCP 客户端可走 USB 适配器。S3 语音由 Mr-li 主机接收录音并运行 ASR 和智能体。 | [麦克风与灯环](firmware/smart-speaker/diagrams/s3-mic-light-schematic.svg) · [433 MHz 收发](firmware/smart-speaker/diagrams/rf433-schematic.svg) |
+| [智能台灯](firmware/desk-lamp/README.md) | S3 控制 WS2812B 灯环。Home Assistant 走局域网 HTTP，MCP 可走 USB。可选麦克风负责唤醒和录音，语音播报由 Mr-li 主机播放。 | [麦克风与灯环](firmware/desk-lamp/diagrams/s3-mic-light-schematic.svg) · [433 MHz 收发](firmware/desk-lamp/diagrams/rf433-schematic.svg) |
 | [摄像头诊断](firmware/arduino/xiaoli_camera_webserver/README.md) | 手机或电脑通过 Wi-Fi 直连板上的 HTTP/MJPEG 服务。 | [OV2640](firmware/arduino/xiaoli_camera_webserver/diagrams/ov2640-schematic.svg) |
 | [I²S 扬声器诊断](firmware/arduino/xiaoli_i2s_speaker_test/README.md) | GPIO 接 I²S 功放和扬声器，电脑通过 USB 查看启动日志。 | [MAX98357A](firmware/arduino/xiaoli_i2s_speaker_test/diagrams/max98357a-schematic.svg) |
 
@@ -18,11 +18,11 @@
 
 ## 从仓库根目录构建
 
-智能音箱和小李语音终端使用 ESP-IDF 5.5.x。先执行 SDK 的 `export.sh`，再选择目标板。
+智能台灯和小李语音终端使用 ESP-IDF 5.5.x。先执行 SDK 的 `export.sh`，再选择目标板。
 
 ```sh
-firmware/smart-speaker/build.sh c3
-firmware/smart-speaker/build.sh s3
+firmware/desk-lamp/build.sh c3
+firmware/desk-lamp/build.sh s3
 
 git submodule update --init firmware/xiaozhi/xiaoli
 python firmware/xiaozhi/build.py c3
@@ -34,14 +34,14 @@ Arduino 固件的 CLI 命令和依赖在上表各自的说明里。现有主机�
 
 ```sh
 python3 -m venv .venv
-.venv/bin/pip install -r firmware/smart-speaker/requirements.txt
+.venv/bin/pip install -r firmware/desk-lamp/requirements.txt
 PYTHON=.venv/bin/python scripts/check.sh
 ```
 
 ## 来源
 
 - 小李固件通过 Git 子模块固定版本，其 Arduino 诊断程序摘自同一版本。 [xiaoli 的原始版本](https://github.com/mnhkahn/xiaoli/tree/de083dccbdd43ea94f62344495ee52fc51e2f38f)
-- 智能音箱的固件、接线、Home Assistant 包和工具源自 Mr-li 原项目中已提交的 `hardware/esp32`。 [mr-li 的原始版本](https://github.com/mnhkahn/mr-li/tree/8e51686552cc2699fa7837f0bdc98f9d6ac42c57/hardware/esp32)
+- 智能台灯的固件、接线、Home Assistant 包和工具源自 Mr-li 原项目中已提交的 `hardware/esp32`。 [mr-li 的原始版本](https://github.com/mnhkahn/mr-li/tree/8e51686552cc2699fa7837f0bdc98f9d6ac42c57/hardware/esp32)
 
 ## 许可证
 

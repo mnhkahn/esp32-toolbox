@@ -2,7 +2,7 @@
   "domain": "mr_li_esp32_lan",
   "name": "Mr-li ESP32 LAN",
   "dependencies": [],
-  "documentation": "https://github.com/mnhkahn/esp32-toolbox/tree/main/firmware/smart-speaker",
+  "documentation": "https://github.com/mnhkahn/esp32-toolbox/tree/main/firmware/desk-lamp",
   "iot_class": "local_polling",
   "requirements": [],
   "version": "1.0.0"

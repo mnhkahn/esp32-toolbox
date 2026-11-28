@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="534" viewBox="0 0 900 534" role="img" aria-labelledby="title description">
-  <title id="title">Smart speaker 433 MHz curtain interface</title>
+  <title id="title">Desk lamp 433 MHz curtain interface</title>
   <desc id="description">ESP32-S3-CAM · rated 5 V RF modules with level translation</desc>
   <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
     <rect x="0" y="0" width="900" height="534" rx="0" fill="#fff" stroke="none"/>
-    <text x="32" y="45" font-size="30" font-weight="700" fill="#182933" text-anchor="start">Smart speaker 433 MHz curtain interface</text>
+    <text x="32" y="45" font-size="30" font-weight="700" fill="#182933" text-anchor="start">Desk lamp 433 MHz curtain interface</text>
     <text x="32" y="72" font-size="16" font-weight="500" fill="#49616d" text-anchor="start">ESP32-S3-CAM · rated 5 V RF modules with level translation</text>
     <rect x="32" y="105" width="201" height="126" rx="6" fill="#f3f7fa" stroke="#8195a3"/>
     <text x="45" y="129" font-size="18" font-weight="700" fill="#182933" text-anchor="start">ESP32-S3-CAM</text>

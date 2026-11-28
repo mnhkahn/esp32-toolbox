@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="509" viewBox="0 0 900 509" role="img" aria-labelledby="title description">
-  <title id="title">Smart speaker S3 microphone and light ring</title>
+  <title id="title">Desk lamp S3 microphone and light ring</title>
   <desc id="description">INMP441 at 3.3 V · WS2812B ring at 5 V</desc>
   <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
     <rect x="0" y="0" width="900" height="509" rx="0" fill="#fff" stroke="none"/>
-    <text x="32" y="45" font-size="30" font-weight="700" fill="#182933" text-anchor="start">Smart speaker S3 microphone and light ring</text>
+    <text x="32" y="45" font-size="30" font-weight="700" fill="#182933" text-anchor="start">Desk lamp S3 microphone and light ring</text>
     <text x="32" y="72" font-size="16" font-weight="500" fill="#49616d" text-anchor="start">INMP441 at 3.3 V · WS2812B ring at 5 V</text>
     <rect x="32" y="100" width="246" height="173" rx="6" fill="#f3f7fa" stroke="#8195a3"/>
     <text x="45" y="124" font-size="18" font-weight="700" fill="#182933" text-anchor="start">ESP32-S3-CAM</text>
