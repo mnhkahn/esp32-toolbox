@@ -193,8 +193,8 @@ python3 -m venv .venv
     "esp32_hardware": {
       "type": "local",
       "command": [
-        "/绝对路径/cyeam-esp32/firmware/mr-li/.venv/bin/python",
-        "/绝对路径/cyeam-esp32/firmware/mr-li/mcp_bridge.py",
+        "/绝对路径/esp32-toolbox/firmware/mr-li/.venv/bin/python",
+        "/绝对路径/esp32-toolbox/firmware/mr-li/mcp_bridge.py",
         "--port", "/dev/cu.usbmodem实际编号"
       ],
       "disabled": false
