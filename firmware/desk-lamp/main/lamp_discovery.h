@@ -12,5 +12,5 @@ inline constexpr std::array<const char*, 12> kEffects{
 std::string State(int mode);
 int Command(std::string_view payload);
 struct Message { std::string topic, payload; };
-std::array<Message, 7> Config(const std::string& id);
+std::array<Message, 8> Config(const std::string& id, std::string_view ip = {});
 }

@@ -39,10 +39,11 @@ struct Endpoint {
     const char* name;
 };
 
-constexpr std::array<Endpoint, 7> endpoints{{
+constexpr std::array<Endpoint, 8> endpoints{{
     {"light", "lamp", "lamp", "台灯", nullptr},
     {"scene", "reading", "lamp", "台灯", "阅读模式"},
     {"scene", "music", "lamp", "台灯", "音乐律动"},
+    {"sensor", "ip", "lamp", "台灯", "IP 地址"},
     {"cover", "curtain", "curtain", "窗帘", nullptr},
     {"button", "power_on", "projector", "投影开机", nullptr},
     {"sensor", "microphone", "microphone", "麦克风", nullptr},
@@ -50,13 +51,15 @@ constexpr std::array<Endpoint, 7> endpoints{{
 }};
 }
 
-std::array<Message, 7> Config(const std::string& id) {
+std::array<Message, 8> Config(const std::string& id, std::string_view ip) {
     const std::string base = "mrli/" + id;
-    std::array<Message, 7> messages;
+    std::array<Message, 8> messages;
     for (size_t i = 0; i < endpoints.size(); ++i) {
         const auto& item = endpoints[i];
         const std::string_view platform = item.platform;
+        const std::string_view key = item.key;
         const bool lamp = std::string_view(item.role) == "lamp";
+        const bool ip_sensor = platform == "sensor" && key == "ip";
         // Preserve the lamp device and entity IDs used by earlier firmware.
         const std::string device_id = lamp ? id : id + "_" + item.role;
         Json config(cJSON_CreateObject(), cJSON_Delete);
@@ -67,21 +70,28 @@ std::array<Message, 7> Config(const std::string& id) {
         cJSON_AddStringToObject(device, "name", item.device_name);
         cJSON_AddStringToObject(device, "manufacturer", "ESP32 Toolbox");
         cJSON_AddStringToObject(device, "model", "ESP32-S3 Desk Lamp");
+        if (!ip.empty()) cJSON_AddStringToObject(device, "configuration_url", ("http://" + std::string(ip)).c_str());
         cJSON_AddStringToObject(root, "unique_id", (id + "_" + item.key).c_str());
         if (item.name) cJSON_AddStringToObject(root, "name", item.name);
         else cJSON_AddNullToObject(root, "name");
 
         cJSON_AddStringToObject(root, "availability_mode", "all");
         auto* availability = cJSON_AddArrayToObject(root, "availability");
-        for (const auto& topic : {base + "/availability", base + "/" + item.role + "/available"}) {
+        auto add_avail = [&](const std::string& topic) {
             auto* entry = cJSON_CreateObject();
             cJSON_AddStringToObject(entry, "topic", topic.c_str());
             cJSON_AddItemToArray(availability, entry);
-        }
+        };
+        add_avail(base + "/availability");
+        if (!ip_sensor) add_avail(base + "/" + item.role + "/available");
         auto topic = [&](const char* field, const char* path) {
             cJSON_AddStringToObject(root, field, (base + path).c_str());
         };
-        if (lamp) {
+        if (ip_sensor) {
+            topic("state_topic", "/ip");
+            cJSON_AddStringToObject(root, "entity_category", "diagnostic");
+            cJSON_AddStringToObject(root, "icon", "mdi:ip-network");
+        } else if (lamp) {
             topic("command_topic", "/set");
             cJSON_AddNumberToObject(root, "qos", 1);
             if (platform == "scene") {

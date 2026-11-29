@@ -37,7 +37,7 @@ def main():
     headers = {'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'}
 
     def request(base, path, payload=None):
-        data = None if payload is None else json.dumps(payload).encode()
+        data = None if payload is None else (payload if isinstance(payload, bytes) else json.dumps(payload).encode())
         with opener.open(Request(base + path, data=data, headers=headers), timeout=3) as response:
             return json.load(response)
 
@@ -60,7 +60,7 @@ def main():
         if command == 'status' or args.action == 'status':
             result = status[device_part]
         elif command == 'curtain':
-            result = request(base, '/api/curtain/' + args.action, {})
+            result = request(base, '/api/curtain/' + args.action, b'')
         else:
             result = request(base, '/api/light/mode', {'mode': int(command)})
     except (OSError, ValueError) as error:

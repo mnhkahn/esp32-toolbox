@@ -478,3 +478,8 @@ cJSON* HandleNetworkCommand(const std::string& method, const cJSON* params) {
     cJSON_AddNumberToObject(result, "saved_wifi_count", settings.profiles.size());
     return result;
 }
+
+std::string CurrentIp() {
+    std::lock_guard<std::mutex> lock(state_mutex);
+    return ip;
+}

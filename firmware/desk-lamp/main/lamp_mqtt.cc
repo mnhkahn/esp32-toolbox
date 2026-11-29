@@ -2,6 +2,7 @@
 #include "lamp_discovery.h"
 #include "light_ring.h"
 #include "curtain.h"
+#include "network.h"
 #include "xgimi_wake.h"
 #include "voice.h"
 
@@ -44,17 +45,24 @@ void ReportState(void*) {
     int last_mode = -2;
     unsigned last_wake = 0;
     std::string last_phase;
+    std::string last_ip;
     unsigned status_ticks = 0;
     for (;;) {
         if (connected.load()) {
             try {
-                const bool discovery = advertise.exchange(false);
+                const std::string ip = CurrentIp();
+                const bool ip_changed = !ip.empty() && ip != last_ip;
+                const bool discovery = advertise.exchange(false) || ip_changed;
                 if (discovery) {
-                    for (const auto& msg : LampDiscovery::Config(device_id))
+                    for (const auto& msg : LampDiscovery::Config(device_id, ip))
                         if (!Publish(msg.topic, msg.payload)) advertise.store(true);
                 }
                 const bool force = refresh.exchange(false) || discovery;
                 if (force && !Publish(base + "/availability", "online")) refresh.store(true);
+                if ((force || ip_changed) && !ip.empty()) {
+                    if (Publish(base + "/ip", ip)) last_ip = ip;
+                    else refresh.store(true);
+                }
 
                 Json light(HandleLightRingCommand("light.status", nullptr), cJSON_Delete);
                 const auto* active = cJSON_GetObjectItem(light.get(), "mode");
