@@ -8,6 +8,8 @@
 namespace {
 // At 16 kHz with 512 samples, each bin is 31.25 Hz. Skip the first two bins.
 constexpr std::array<unsigned, LightMusic::kBandCount + 1> kBandEdges = {2, 4, 8, 16, 32, 64, 128, 256};
+// Boost higher frequency bands so vocals and treble brighten easily alongside bass.
+constexpr std::array<float, LightMusic::kBandCount> kBandGain = {1.0f, 1.1f, 1.3f, 1.6f, 2.0f, 2.5f, 3.0f};
 constexpr int64_t kAudioTimeoutUs = 150'000;
 }
 
@@ -27,6 +29,8 @@ void LightMusic::Enable(bool enabled) {
     fresh_ = false;
     last_analysis_us_ = 0;
     levels_.fill(0);
+    envelopes_.fill(0.05f);
+    energy_ = 0.f;
     enabled_.store(enabled, std::memory_order_relaxed);
 }
 
@@ -60,7 +64,10 @@ esp_err_t LightMusic::Update(int64_t now_us) {
         }
     }
     if (!got_samples) {
-        if (now_us - last_analysis_us_ >= kAudioTimeoutUs) levels_.fill(0);
+        if (now_us - last_analysis_us_ >= kAudioTimeoutUs) {
+            levels_.fill(0);
+            energy_ *= 0.85f;
+        }
         return ESP_OK;
     }
 
@@ -72,6 +79,7 @@ esp_err_t LightMusic::Update(int64_t now_us) {
     if (result == ESP_OK) result = dsps_bit_rev_fc32(fft_.data(), kWindowSize);
     if (result != ESP_OK) return result;
 
+    float raw_sum = 0.f;
     for (size_t band = 0; band < levels_.size(); ++band) {
         float peak_power = 0;
         for (auto bin = kBandEdges[band]; bin < kBandEdges[band + 1]; ++bin) {
@@ -80,9 +88,15 @@ esp_err_t LightMusic::Update(int64_t now_us) {
             peak_power = std::max(peak_power, real * real + imaginary * imaginary);
         }
         const float peak = std::sqrt(peak_power) * 4.f / kWindowSize;
-        const float level = std::clamp((peak - 0.004f) * 18.f, 0.f, 1.f);
-        levels_[band] = std::max(level, levels_[band] * 0.8f);
+        const float raw = std::max(0.f, peak - 0.004f) * kBandGain[band];
+        raw_sum += raw;
+        // Automatic gain envelope: stays sensitive in quiet intros, raises ceiling in loud choruses.
+        envelopes_[band] = std::max(0.045f, std::max(raw, envelopes_[band] * 0.985f));
+        const float level = std::clamp(raw / envelopes_[band], 0.f, 1.f);
+        levels_[band] = std::max(level, levels_[band] * 0.72f);
     }
+    const float instant_energy = std::clamp((raw_sum / levels_.size() - 0.015f) * 14.f, 0.f, 1.f);
+    energy_ = energy_ * 0.92f + instant_energy * 0.08f;
     last_analysis_us_ = now_us;
     ++windows_processed_;
     return ESP_OK;

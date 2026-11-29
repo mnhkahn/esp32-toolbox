@@ -11,7 +11,7 @@ struct Color {
     unsigned red, green, blue;
 };
 constexpr Color purple{"purple", 16, 0, 16}, yellow{"yellow", 18, 12, 0};
-constexpr Color cyan{"cyan", 0, 12, 12}, red{"red", 18, 0, 0};
+constexpr Color off{"off", 0, 0, 0}, red{"red", 18, 0, 0};
 constexpr Color blue{"blue", 0, 0, 18}, green{"green", 0, 18, 0};
 
 std::mutex mutex;
@@ -26,7 +26,7 @@ const Color& SelectedColor() {
     switch (network) {
         case Network::Booting: return purple;
         case Network::Connecting: return yellow;
-        case Network::Online: return cyan;
+        case Network::Online: return off;
         case Network::Error: return red;
     }
     return red;

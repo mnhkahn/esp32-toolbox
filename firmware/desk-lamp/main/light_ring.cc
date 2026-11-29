@@ -25,7 +25,8 @@ constexpr int kOffBurstFrames = 3;
 constexpr int kRainbowPeriodMs = 2400;
 constexpr int kFlashRainbowPeriodMs = 1200;
 constexpr float kFullTurn = 6.283185307f;
-constexpr float kMusicBrightness = 72.f / 255.f;
+constexpr float kMusicBrightness = 165.f / 255.f;
+constexpr float kMusicBaseFloor = 0.20f;
 // Fit 35 RGB pixels, reset and end markers into one half of the DMA buffer.
 constexpr unsigned kRmtDmaSymbols = 1792;
 static_assert(kRmtDmaSymbols / 2 >= kLedCount * 24 + 2);
@@ -222,13 +223,20 @@ private:
     esp_err_t SetMusicPixel(unsigned index) const {
         constexpr auto bands = LightMusic::kBandCount;
         const auto band = index * bands / kLedCount;
-        const auto first = (band * kLedCount + bands - 1) / bands;
-        const auto end = ((band + 1) * kLedCount + bands - 1) / bands;
-        const float height = music_.Levels()[band] * (end - first);
-        const float brightness = std::clamp(height - (index - first), 0.f, 1.f) * kMusicBrightness;
-        const auto& color = kBandColors[band];
-        return SetPixel(index, {static_cast<unsigned>(color[0] * brightness),
-            static_cast<unsigned>(color[1] * brightness), static_cast<unsigned>(color[2] * brightness)});
+        const float level = music_.Levels()[band];
+        const float energy = music_.Energy();
+        const float brightness = (kMusicBaseFloor + (1.f - kMusicBaseFloor) * level) * kMusicBrightness;
+        const auto& base = kBandColors[band];
+        const auto& next = kBandColors[(band + 1) % bands];
+        // In loud choruses (high energy), shift hue toward the adjacent band and add crisp white peaks.
+        const float shift = std::clamp(energy * level * 0.75f, 0.f, 0.75f);
+        const float white_pop = std::clamp((level - 0.72f) / 0.28f, 0.f, 1.f) * energy * 0.55f;
+        const auto mix = [&](size_t ch) {
+            const float hue = base[ch] * (1.f - shift) + next[ch] * shift;
+            const float highlighted = hue * (1.f - white_pop) + 255.f * white_pop;
+            return static_cast<unsigned>(std::clamp(highlighted * brightness, 0.f, 255.f));
+        };
+        return SetPixel(index, {mix(0), mix(1), mix(2)});
     }
 
     esp_err_t RenderColor(Mode mode, int64_t elapsed_ms) const {

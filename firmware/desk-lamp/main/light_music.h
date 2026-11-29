@@ -17,6 +17,7 @@ public:
     esp_err_t Update(int64_t now_us);
 
     const std::array<float, kBandCount>& Levels() const { return levels_; }
+    float Energy() const { return energy_; }
     uint32_t WindowsProcessed() const { return windows_processed_; }
 
 private:
@@ -34,6 +35,8 @@ private:
     alignas(16) std::array<float, kWindowSize> window_{};
     alignas(16) std::array<float, kWindowSize * 2> fft_{};
     std::array<float, kBandCount> levels_{};
+    std::array<float, kBandCount> envelopes_{};
+    float energy_ = 0.f;
     uint32_t windows_processed_ = 0;
     int64_t last_analysis_us_ = 0;
 };
