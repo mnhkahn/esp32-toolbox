@@ -1,4 +1,5 @@
 #include "network.h"
+#include "boot_diag.h"
 #if CONFIG_IDF_TARGET_ESP32S3
 #include "board_indicator.h"
 #include "lamp_mqtt.h"
@@ -172,6 +173,11 @@ cJSON* Status() {
 }
 // Called with state_mutex held. Publish online only after HTTP startup and DHCP.
 void UpdateNetworkIndicatorLocked() {
+    if (!running) {
+        BootDiag::SetStage(BootDiag::Stage::NetworkError, startup_error.c_str());
+    } else if (connected) {
+        BootDiag::SetStage(BootDiag::Stage::NetworkOnline);
+    }
 #if CONFIG_IDF_TARGET_ESP32S3
     auto state = !running ? BoardIndicator::Network::Error :
                  connected ? BoardIndicator::Network::Online : BoardIndicator::Network::Connecting;

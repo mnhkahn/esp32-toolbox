@@ -1,3 +1,4 @@
+#include "boot_diag.h"
 #include "xgimi_wake.h"
 #include "curtain.h"
 #include "light_ring.h"
@@ -43,7 +44,8 @@ void Reply(const std::string& line, WriteSerial write) {
         else if (name.rfind("light.", 0) == 0) result = HandleLightRingCommand(name, params);
         else
 #endif
-        result = name.rfind("network.", 0) == 0 ? HandleNetworkCommand(name, params) :
+        result = name.rfind("diag.", 0) == 0 ? HandleDiagCommand(name, params) :
+            name.rfind("network.", 0) == 0 ? HandleNetworkCommand(name, params) :
             name.rfind("curtain.", 0) == 0 ? HandleCurtainCommand(name, params) : HandleXgimiCommand(name, params);
         cJSON_AddItemToObject(response, "result", result);
     } catch (const std::exception& e) {
@@ -99,6 +101,7 @@ extern "C" void app_main() {
     esp_log_set_vprintf([](const char*, va_list) { return 0; });
     // Preserve NVS on errors: never silently erase learned data or old settings.
     ESP_ERROR_CHECK(nvs_flash_init());
+    BootDiag::RecordBoot();
     usb_serial_jtag_driver_config_t config = {};
     config.rx_buffer_size = 4096;
     config.tx_buffer_size = 4096;
@@ -118,14 +121,19 @@ extern "C" void app_main() {
     ESP_ERROR_CHECK(uart_driver_install(UART_NUM_0, 4096, 4096, 0, nullptr, 0));
     SerialInput uart([](const char* data, size_t size) { return uart_write_bytes(UART_NUM_0, data, size); });
     constexpr int kUsbReadMs = 20;
+    BootDiag::SetStage(BootDiag::Stage::SerialReady);
     StartHardwareVoice();
+    BootDiag::SetStage(BootDiag::Stage::VoiceStarted);
     StartLightRing();
+    BootDiag::SetStage(BootDiag::Stage::LightStarted);
     // Make the boot color visible even on a warm reset.
     xTaskDelayUntil(&boot_light_start, pdMS_TO_TICKS(700));
     BoardIndicator::SetNetwork(BoardIndicator::Network::Connecting);
 #else
     constexpr int kUsbReadMs = 100;
+    BootDiag::SetStage(BootDiag::Stage::SerialReady);
 #endif
+    BootDiag::SetStage(BootDiag::Stage::NetworkStart);
     StartHardwareNetwork();
     SerialInput usb([](const char* data, size_t size) {
         return usb_serial_jtag_write_bytes(data, size, pdMS_TO_TICKS(1000));

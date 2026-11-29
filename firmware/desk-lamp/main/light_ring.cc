@@ -20,6 +20,8 @@
 namespace {
 constexpr unsigned kLedCount = 35;
 constexpr int kFrameMs = 20;
+constexpr int kStaticRefreshMs = 2000;
+constexpr int kOffBurstFrames = 3;
 constexpr int kRainbowPeriodMs = 2400;
 constexpr int kFlashRainbowPeriodMs = 1200;
 constexpr float kFullTurn = 6.283185307f;
@@ -89,7 +91,7 @@ TickType_t FrameInterval(Mode mode) {
         case Mode::Focus:
             return pdMS_TO_TICKS(1000);
         default:
-            return portMAX_DELAY;
+            return pdMS_TO_TICKS(kStaticRefreshMs);
     }
 }
 
@@ -132,7 +134,7 @@ public:
         error_ = led_strip_new_rmt_device(&config, &rmt, &strip_);
         if (error_ != ESP_OK) return;
         music_error_ = music_.Start();
-        error_ = Render(Mode::Off, 0);
+        error_ = RenderWithBurst(Mode::Off);
         if (error_ == ESP_OK &&
             xTaskCreate([](void* context) { static_cast<LightRing*>(context)->Animate(); },
                         "light_ring", 3072, this, 2, &task_) != pdPASS) {
@@ -160,7 +162,7 @@ public:
             color_order_ = *order;
         }
         const auto now = esp_timer_get_time();
-        error_ = Render(mode, 0);
+        error_ = RenderWithBurst(mode);
         if (error_ != ESP_OK) throw std::runtime_error(Error());
         mode_ = mode;
         started_at_ = now;
@@ -189,6 +191,16 @@ private:
         cJSON_AddNumberToObject(result, "music_windows", music_.WindowsProcessed());
         cJSON_AddStringToObject(result, "error", Error());
         return result;
+    }
+
+    esp_err_t RenderWithBurst(Mode mode) {
+        const int attempts = mode == Mode::Off ? kOffBurstFrames : 1;
+        for (int i = 0; i < attempts; ++i) {
+            if (i > 0) vTaskDelay(pdMS_TO_TICKS(2));
+            const auto result = Render(mode, 0);
+            if (result != ESP_OK) return result;
+        }
+        return ESP_OK;
     }
 
     esp_err_t Render(Mode mode, int64_t elapsed_ms) {
@@ -250,7 +262,7 @@ private:
     }
 
     void Animate() {
-        TickType_t wait = portMAX_DELAY;
+        TickType_t wait = FrameInterval(Mode::Off);
         while (true) {
             const auto changed = ulTaskNotifyTake(pdTRUE, wait);
             std::lock_guard lock(mutex_);
