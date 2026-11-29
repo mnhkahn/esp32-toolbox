@@ -13,6 +13,7 @@
 #include <driver/usb_serial_jtag.h>
 #if CONFIG_IDF_TARGET_ESP32S3
 #include "board_indicator.h"
+#include <driver/gpio.h>
 #include <driver/uart.h>
 #include <cyeam_s3_cam.h>
 #endif
@@ -89,6 +90,53 @@ private:
     std::string line_;
     bool overflow_ = false;
 };
+
+#if CONFIG_IDF_TARGET_ESP32S3
+class BootButton {
+public:
+    void Init() {
+        gpio_config_t cfg = {};
+        cfg.pin_bit_mask = 1ULL << GPIO_NUM_0;
+        cfg.mode = GPIO_MODE_INPUT;
+        cfg.pull_up_en = GPIO_PULLUP_ENABLE;
+        cfg.pull_down_en = GPIO_PULLDOWN_DISABLE;
+        cfg.intr_type = GPIO_INTR_DISABLE;
+        gpio_config(&cfg);
+    }
+
+    void Poll() {
+        const bool down = gpio_get_level(GPIO_NUM_0) == 0;
+        if (down) {
+            if (held_ticks_ < 2) ++held_ticks_;
+            if (held_ticks_ == 2 && !pressed_) {
+                pressed_ = true;
+                ToggleLight();
+            }
+        } else {
+            held_ticks_ = 0;
+            pressed_ = false;
+        }
+    }
+
+private:
+    static void ToggleLight() {
+        try {
+            cJSON* status = HandleLightRingCommand("light.status", nullptr);
+            const auto* mode = cJSON_GetObjectItem(status, "mode");
+            const int target = (cJSON_IsNumber(mode) && mode->valueint != 0) ? 0 : 2;
+            cJSON_Delete(status);
+            cJSON* args = cJSON_CreateObject();
+            cJSON_AddNumberToObject(args, "mode", target);
+            cJSON_Delete(HandleLightRingCommand("light.set_mode", args));
+            cJSON_Delete(args);
+        } catch (...) {
+        }
+    }
+
+    int held_ticks_ = 0;
+    bool pressed_ = false;
+};
+#endif
 }
 
 extern "C" void app_main() {
@@ -125,6 +173,8 @@ extern "C" void app_main() {
     StartHardwareVoice();
     BootDiag::SetStage(BootDiag::Stage::VoiceStarted);
     StartLightRing();
+    BootButton boot_button;
+    boot_button.Init();
     BootDiag::SetStage(BootDiag::Stage::LightStarted);
     // Make the boot color visible even on a warm reset.
     xTaskDelayUntil(&boot_light_start, pdMS_TO_TICKS(700));
@@ -143,6 +193,7 @@ extern "C" void app_main() {
         usb.Read(buffer, usb_serial_jtag_read_bytes(buffer, sizeof(buffer), pdMS_TO_TICKS(kUsbReadMs)));
 #if CONFIG_IDF_TARGET_ESP32S3
         uart.Read(buffer, uart_read_bytes(UART_NUM_0, buffer, sizeof(buffer), 0));
+        boot_button.Poll();
 #endif
     }
 }
