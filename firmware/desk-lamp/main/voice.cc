@@ -1,4 +1,5 @@
 #include "voice.h"
+#include "voice_notify.h"
 
 #include "board_indicator.h"
 #include "light_ring.h"
@@ -29,7 +30,7 @@ constexpr int kMicRate = 16000;
 constexpr int kFrameMs = 30;
 constexpr int kFrameSamples = kMicRate * kFrameMs / 1000;
 constexpr int64_t kRecordingLifetimeUs = 30'000'000;
-constexpr char kWakeWord[] = "小李";
+constexpr char kWakeWord[] = "你好小李";
 constexpr char kWakePinyin[] = "xiao li";
 constexpr char kGreetingPinyin[] = "ni hao xiao li";
 constexpr int kWakeCommand = 1;
@@ -132,7 +133,7 @@ std::shared_ptr<Recording> Capture(AudioChannel& mic, vad_handle_t vad, unsigned
         quiet_ms = speech ? 0 : quiet_ms + kFrameMs;
         clip->samples.insert(clip->samples.end(), pcm, pcm + kFrameSamples);
         if (!heard_speech && ms >= 4500) return {};
-        if (heard_speech && ms >= 3200 && quiet_ms >= 600) break;
+        if (heard_speech && quiet_ms >= 600) break;
     }
     if (!heard_speech) return {};
     clip->expires = esp_timer_get_time() + kRecordingLifetimeUs;
@@ -180,6 +181,7 @@ void Listen() {
     std::vector<int32_t> raw(samples);
     std::vector<int16_t> pcm(samples);
     mic.Enable(true);
+    bool notify_finished = false;
     for (;;) {
         unsigned capture;
         {
@@ -187,11 +189,16 @@ void Listen() {
             capture = std::exchange(requested_capture, 0);
             phase = capture ? "recording" : "listening";
         }
+        if (notify_finished) {
+            NotifyVoiceListener();
+            notify_finished = false;
+        }
         RecentRecording(); // Drop expired utterances even if nobody connects.
         if (capture) {
             iface->clean(detector.get());
             Record(mic, vad.get(), capture);
             capture_finished = capture;
+            notify_finished = true;
             continue;
         }
         if (!Read(mic, raw.data(), pcm.data(), samples)) continue;
@@ -214,6 +221,7 @@ void Listen() {
             std::lock_guard lock(recording_mutex);
             recording.reset();
         }
+        NotifyVoiceListener();
         BoardIndicator::SetVoice(BoardIndicator::Voice::AwaitingHost);
         const int64_t deadline = esp_timer_get_time() + 15'000'000;
         while (pending_wake.load() == wake && esp_timer_get_time() < deadline) {
@@ -225,6 +233,7 @@ void Listen() {
         const bool accepted = !pending_wake.compare_exchange_strong(expected, 0);
         if (accepted) {
             Record(mic, vad.get(), wake);
+            notify_finished = true;
         } else {
             BoardIndicator::SetVoice(BoardIndicator::Voice::Idle);
         }
@@ -235,6 +244,9 @@ void PutLE(char* output, unsigned value, unsigned bytes) {
     for (unsigned i = 0; i < bytes; ++i) output[i] = static_cast<char>(value >> (i * 8));
 }
 }
+
+std::string_view VoicePhase() { return phase.load(); }
+unsigned VoiceWakeCount() { return wakes.load(); }
 
 void StartHardwareVoice() {
     boot_id = esp_random();
@@ -283,6 +295,7 @@ cJSON* HandleVoiceCommand(const std::string& method, const cJSON* params, bool l
     cJSON_AddStringToObject(result, "state", phase.load());
     cJSON_AddStringToObject(result, "error", failure.load());
     cJSON_AddStringToObject(result, "wake_word", kWakeWord);
+    cJSON_AddBoolToObject(result, "udp_notify", true);
     cJSON_AddStringToObject(result, "indicator", BoardIndicator::ColorName());
     cJSON_AddNumberToObject(result, "wake_count", wakes.load());
     cJSON_AddNumberToObject(result, "boot_id", boot_id);

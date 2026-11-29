@@ -1,6 +1,8 @@
 #include "network.h"
 #if CONFIG_IDF_TARGET_ESP32S3
 #include "board_indicator.h"
+#include "lamp_mqtt.h"
+#include "voice_notify.h"
 #endif
 #include "xgimi_wake.h"
 #include "curtain.h"
@@ -267,7 +269,10 @@ esp_err_t Request(httpd_req_t* request) {
         const std::string uri = request->uri;
 #if CONFIG_IDF_TARGET_ESP32S3
         if (uri == "/api/voice/recording.wav") return SendWakeRecording(request);
-        if (uri == "/api/voice/status") return Json(request, "200 OK", HandleVoiceCommand("voice.status", nullptr));
+        if (uri == "/api/voice/status") {
+            RegisterVoiceListener(request);
+            return Json(request, "200 OK", HandleVoiceCommand("voice.status", nullptr));
+        }
         if (uri == "/api/light/status") return Json(request, "200 OK", HandleLightRingCommand("light.status", nullptr));
 #endif
         if (request->method == HTTP_GET) {
@@ -390,6 +395,9 @@ void Start() {
     Check(esp_timer_start_periodic(reconnect_timer, 10000000), "Start reconnect timer");
     std::lock_guard<std::mutex> lock(state_mutex);
     running = true;
+#if CONFIG_IDF_TARGET_ESP32S3
+    StartLampMqtt(mac);
+#endif
 }
 }
 void StartHardwareNetwork() {

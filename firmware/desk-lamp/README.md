@@ -82,11 +82,11 @@ S3-CAM 的 INMP441 麦克风沿用 GPIO1（WS）、GPIO2（SCK）、GPIO42（SD�
 在 Mr-li 主机将 `MR_LI_VOICE_ESP32_CONFIG` 设为该设备现有 `connection.json` 的绝对路径。新配网默认生成在本固件目录的 `.local/` 下。
 在 Mr-li 主机项目运行 `scripts/run.sh voice-check`，然后重启已有的 Mr-li bridge。说“你好，小李”或“小李”，
 等主机用坐姿播报的音色说“我在，请说”，再说指令。板上只在主机确认提示播放完毕后录这一轮，
-最多约 8 秒，停顿会提前结束，静音不会生成录音。主机在家中局域网凭现有设备令牌
+最多约 8 秒，检测到讲话后持续安静约 600 毫秒即可结束，静音不会生成录音。主机在家中局域网凭现有设备令牌
 读取该段音频，本地 ASR 转成文本。录音约 30 秒过期，每轮都需要重新唤醒。
 板载灯蓝色表示已识别唤醒词、正在等主机提示，绿色表示正在录音，结束后恢复网络状态色。
 
-主机轮询 `GET /api/voice/status` 取得 `boot_id` 和 `pending_wake`。提示音播完后，向
+主机通过认证的 `GET /api/voice/status` 订阅局域网 UDP 提示。板子识别“你好小李”或录音结束时立即通知主机，主机再查询状态，核对 `boot_id` 和 `pending_wake`。提示丢失或使用旧固件时，主机会按 400 毫秒的周期查询。唤醒和录音均直连主机，Home Assistant 离线时仍可对话。提示音播完后，向
 `POST /api/voice/listen` 发送 `{"boot_id": 当前启动编号, "wake": pending_wake}`。
 板子更新 `recording_wake` 后，主机读取 `GET /api/voice/recording.wav`，按
 `X-Mr-Li-Wake: <boot_id>-<wake>` 核对是本轮 WAV，再交给 ASR。三个接口使用配网时生成的 Bearer token。
@@ -149,11 +149,28 @@ GPIO14 和 `DIN` 之间使用 74AHCT125 转换数据电平。 [独立供电接�
 命令读取本目录的 `.local/connection.json`。计时从收到命令开始，在 ESP32 本地执行。
 切换模式会取消上一轮计时，重选同一模式会从头开始，断电重启后回到关灯。
 
-Home Assistant 可选安装 [灯环控制 package](home-assistant/mr_li_light.yaml)，在脚本“台灯切换模式”中按名称选择灯效，也可以在自动化中调用
-`script.mr_li_light_mode` 并传入模式编号（例如 `mode: "9"` 作为晨间日出）。
-将配网生成的 `mr_li_esp32_light_mode_url` 和已有授权项合入 HA secrets。
-已配网的设备可以直接在 secrets 中添加此 URL，沿用状态 URL 的主机和端口，路径改为 `/api/light/mode`。
-通过本项目的 MAC 地址转发组件连接时，同步更新该组件以启用灯环路径。
+### Home Assistant 自动发现与语音控制
+
+ESP32-S3 通过 MQTT Discovery 注册四个设备。标识由板子的 Wi-Fi MAC 派生，重连及 Home Assistant 上线时会重新发布。板子掉线后，四个设备的实体都会标记为不可用。
+
+| HA 设备 | 实体及行为 |
+| --- | --- |
+| 台灯 | 灯实体支持开关和 11 种灯效，另有“阅读模式”和“音乐律动”场景。普通开灯进入阅读模式。 |
+| 窗帘 | 窗帘实体支持打开、关闭和停止。学习三个按键并启用发射后可用。单向射频遥控无法回读帘布位置。 |
+| 投影开机 | 按钮发送已配置的极米蓝牙开机信号。 |
+| 麦克风 | 传感器显示收音状态，事件实体报告“你好小李”唤醒。语音和录音通过板子与 Mr-li 主机之间的局域网连接传输。 |
+
+先为 Home Assistant 配置 [MQTT 集成](https://www.home-assistant.io/integrations/mqtt/)，启用默认发现前缀 `homeassistant`。给已配网、已升级固件的板子通过 USB 设置同一 broker 的连接信息。以下命令在本目录运行，将地址、串口和账户替换为实际值。密码在终端提示时输入。
+
+```sh
+.venv/bin/python configure_mqtt.py --port /dev/cu.usbmodemXXXX --broker mqtt://homeassistant.local:1883 --username desk-lamp
+```
+
+板子自动重启并发布实体。账户需要订阅 `homeassistant/status` 及 `mrli/desk_lamp_<MAC>/` 下的 `set`、`curtain/set`、`projector/set`，并可写本板的状态、可用性、麦克风事件及 `homeassistant/<类型>/desk_lamp_<MAC>/+/config` 发现主题。支持使用公共受信 CA 证书的 `mqtts://` 服务。首次在 HA 的“设置 → 语音助手 → 公开”里公开台灯和场景，给两个场景分别设置“阅读模式”“音乐律动”别名。中文 Assist 可用“打开台灯”“关闭台灯”“打开阅读模式”“打开音乐律动”。Mr-li 可以通过同一盏灯的 `effect_list` 执行“把台灯切到音乐律动”。
+
+已有的 [HTTP 控灯脚本](home-assistant/mr_li_light.yaml) 可继续使用，MQTT 自动发现可独立工作。两种控制方式共用灯环的实际状态。
+
+### 局域网与串口接口
 
 通过板子的局域网 HTTP 接口查询 `GET /api/light/status`，或向 `POST /api/light/mode`
 发送 JSON，例如 `{"mode":2}`。两者沿用 `Authorization: Bearer <api_token>`。

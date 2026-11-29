@@ -2,6 +2,7 @@
 #include "curtain.h"
 #include "light_ring.h"
 #include "network.h"
+#include "lamp_mqtt.h"
 #include "voice.h"
 #include <cstdio>
 #include <cstdarg>
@@ -37,7 +38,8 @@ void Reply(const std::string& line, WriteSerial write) {
         std::string name = method->valuestring;
         cJSON* result;
 #if CONFIG_IDF_TARGET_ESP32S3
-        if (name.rfind("voice.", 0) == 0) result = HandleVoiceCommand(name, params, true);
+        if (name == "mqtt.configure") result = ConfigureLampMqtt(params);
+        else if (name.rfind("voice.", 0) == 0) result = HandleVoiceCommand(name, params, true);
         else if (name.rfind("light.", 0) == 0) result = HandleLightRingCommand(name, params);
         else
 #endif
