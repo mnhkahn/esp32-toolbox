@@ -100,7 +100,7 @@ S3-CAM 的 INMP441 麦克风沿用 GPIO1（WS）、GPIO2（SCK）、GPIO42（SD�
 实物灯珠数不同时，修改 `main/light_ring.cc` 中的 `kLedCount` 后重新构建。
 GOOUUU ESP32-S3-CAM V1.5 的 G12 和 G13 同时连到摄像头的数据和像素时钟。按总图接射频模块前，先断开 USB 和外接电源，再拔下摄像头排线。[板卡针脚图](https://github.com/profharris/GOOUUU_ESP32-S3-CAM)
 
-按上方总图接好公共地后，GPIO14 直连灯环 `DIN`，GPIO12 直连发射板 `DATA`，`ANT` 接约 17.3 cm 导线。
+按上方总图接好公共地后，GPIO14 经 74HC04 两级反相（`GPIO14 → A1`，`B1 ↔ A2` 短接，`B2 → 灯环 DIN`；模块 `VCC` 接灯环独立 5V、`GND` 接公共地，未用输入 `A3–A6` 全部接 `GND`）将 3.3 V 信号抬升至 5 V 驱动灯环；GPIO12 直连发射板 `DATA`，`ANT` 接约 17.3 cm 导线。
 麦克风从 ESP32 的 `3V3` 取电。
 
 图中两条射频信号线都接到 ESP32 的 G14 所在排。发射方向为 `GPIO12 → FS1000A DATA`。
